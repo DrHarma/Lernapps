@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salze: Namen und Formeln bilden</title>
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=chillax@500,600&f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<style>
+:root{
+  --bg:#f6f3ec; --paper:#fffdf8; --ink:#1f2430; --muted:#5d6270; --line:rgba(31,36,48,.13);
+  --metal:#b5256f; --nonmetal:#23803f; --ending:#1f6fb2;
+  --val-m:#ffe45c; --val-x:#7fe3ef;
+  --primary:#0f5c63; --primary-h:#0b464c; --ok:#1d7a3a; --ok-bg:#e5f4e8; --err:#b3261e; --err-bg:#fbe9e7; --hint-bg:#fff6d6;
+  --r-sm:6px; --r-md:10px; --r-lg:16px;
+  --font-d:'Chillax','General Sans',system-ui,sans-serif; --font-b:'General Sans',system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-b);font-size:16px;line-height:1.5}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:9}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+header.top{background:var(--paper);border-bottom:1px solid var(--line)}
+.top-inner{max-width:1180px;margin:0 auto;padding:18px 20px 0;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.brand .kicker{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+h1{font-family:var(--font-d);font-weight:600;font-size:clamp(24px,3vw,32px);margin:2px 0 0;line-height:1.15}
+h1 .m{color:var(--metal)} h1 .x{color:var(--nonmetal)} h1 .e{color:var(--ending)}
+.top-actions{display:flex;gap:10px;align-items:center;padding-bottom:12px}
+nav.tabs{max-width:1180px;margin:0 auto;padding:10px 20px 0;display:flex;gap:4px;overflow-x:auto}
+.tab{border:1px solid transparent;border-bottom:none;background:none;padding:10px 16px;border-radius:var(--r-md) var(--r-md) 0 0;cursor:pointer;font-weight:600;color:var(--muted);white-space:nowrap;min-height:44px}
+.tab .n{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--line);color:var(--ink);font-size:13px;line-height:22px;text-align:center;margin-right:6px}
+.tab[aria-selected="true"]{background:var(--bg);border-color:var(--line);color:var(--ink)}
+.tab[aria-selected="true"] .n{background:var(--primary);color:#fff}
+main{max-width:1180px;margin:0 auto;padding:24px 20px 48px}
+.panel{display:none}.panel.active{display:block}
+.layout{display:grid;grid-template-columns:280px 1fr;gap:24px;align-items:start}
+
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;box-shadow:0 1px 2px rgba(60,45,20,.05)}
+.card+.card{margin-top:16px}
+h2{font-family:var(--font-d);font-weight:600;font-size:22px;margin:0 0 6px;line-height:1.2}
+h3{font-size:16px;margin:0 0 8px;font-weight:600}
+.lead{color:var(--muted);margin:0 0 16px;max-width:70ch}
+.rule{background:#fbf6ea;border:1px dashed rgba(31,36,48,.22);border-radius:var(--r-md);padding:12px 14px;margin:0 0 16px;font-size:15px}
+.rule b{font-weight:600}
+.cm{color:var(--metal);font-weight:600}.cx{color:var(--nonmetal);font-weight:600}.ce{color:var(--ending);font-weight:600}
+.tasklist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.tasklist .grp{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;margin:12px 0 2px}
+.tasklist .grp:first-child{margin-top:0}
+.task-btn{width:100%;text-align:left;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--r-sm);border:1px solid transparent;background:none;cursor:pointer;min-height:44px}
+.task-btn:hover{background:#f3eee2}
+.task-btn[aria-current="true"]{background:#eaf2f2;border-color:rgba(15,92,99,.3)}
+.task-btn .lbl{font-weight:600;color:var(--muted);width:20px;flex:none}
+.task-btn .done{margin-left:auto;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:12px;color:#fff}
+.task-btn.is-done .done{background:var(--ok);border-color:var(--ok)}
+.task-btn.is-done .done::after{content:'✓'}
+.progress{font-size:13px;color:var(--muted);margin-top:12px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:4px}.bar span{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:var(--r-md);border:1px solid var(--primary);background:var(--primary);color:#fff;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--primary-h)}
+.btn.ghost{background:transparent;color:var(--primary)}
+.btn.ghost:hover{background:#e7f0f0}
+.btn.small{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:14px;font-weight:600;color:var(--muted)}
+input.txt{min-height:46px;padding:8px 12px;border:1.5px solid rgba(31,36,48,.25);border-radius:var(--r-md);background:#fff;font-size:18px;min-width:0}
+input.txt:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px rgba(15,92,99,.18)}
+input.wide{width:min(100%,380px)}
+input.sym{width:84px;text-align:center;font-size:22px;font-weight:600}
+input.num{width:64px;text-align:center;font-size:20px;font-weight:600}
+input.is-ok{border-color:var(--ok);background:var(--ok-bg)} input.is-err{border-color:var(--err);background:var(--err-bg)}
+.prompt{font-size:20px;margin:4px 0 16px}
+.prompt .plus{color:var(--muted);margin:0 8px}
+.fb{margin-top:14px;padding:12px 14px;border-radius:var(--r-md);font-size:15px;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--ok-bg);color:#14532a}
+.fb.err{background:var(--err-bg);color:#7d1a14}
+.fb.hint{background:var(--hint-bg);color:#5a4500}
+.fb b{font-weight:600}
+.preview{font-size:24px;font-weight:600;min-height:36px;margin-top:6px;letter-spacing:.02em}
+.preview .ph{color:var(--muted);font-weight:400;font-size:15px}
+sub{font-size:.68em;vertical-align:-.3em;line-height:0}
+/* Stepper */
+.steps{display:flex;gap:6px;margin:0 0 18px;padding:0;list-style:none;flex-wrap:wrap}
+.steps li{flex:1 1 110px;font-size:13px;padding:8px 10px;border-radius:var(--r-sm);background:#f1ece0;color:var(--muted);font-weight:600;line-height:1.3}
+.steps li .sn{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:600;opacity:.8}
+.steps li.cur{background:var(--primary);color:#fff}
+.steps li.fin{background:var(--ok-bg);color:var(--ok)}
+.step-box h3{font-size:18px}
+.step-box p{margin:0 0 12px;max-width:68ch}
+.formula-stage{display:flex;gap:28px;align-items:flex-end;margin:10px 0 6px;flex-wrap:wrap}
+.elem-col{display:flex;flex-direction:column;align-items:center;gap:6px}
+.elem-col .nm{font-size:13px;color:var(--muted)}
+.big-sym{font-size:34px;font-weight:600;line-height:1}
+.valtag{display:inline-block;min-width:36px;text-align:center;font-weight:700;font-size:22px;padding:2px 8px;border-radius:4px}
+.valtag.m{background:var(--val-m)} .valtag.x{background:var(--val-x)}
+input.num.m{background:#fff8cf} input.num.x{background:#e3f9fb}
+.cross-wrap{position:relative;display:inline-block}
+.cross{display:inline-grid;grid-template-columns:auto 70px auto;grid-template-rows:auto auto;align-items:center;justify-items:center;column-gap:0;row-gap:4px}
+.cross svg{grid-column:2;grid-row:1/3}
+.idx-in{display:flex;align-items:flex-end;gap:2px;font-size:34px;font-weight:600}
+.idx-in input{width:52px;height:40px;font-size:18px;margin-bottom:-10px;padding:2px}
+.chain{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:22px;font-weight:600;margin:8px 0}
+.chain .arr{color:var(--muted);font-weight:400;font-size:16px}
+.chain .note{font-size:14px;font-weight:400;color:var(--err)}
+.hl-m{background:var(--val-m);padding:0 2px;border-radius:2px}.hl-x{background:var(--val-x);padding:0 2px;border-radius:2px}
+.yn{display:flex;gap:10px;margin-top:6px}
+/* PSE */
+.pse{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;max-width:620px}
+.pse .hd{font-size:12px;text-align:center;font-weight:600;color:var(--muted);padding:2px 0}
+.pse button{aspect-ratio:1/1;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;min-height:44px}
+.pse button .s{font-weight:600;font-size:clamp(14px,2.4vw,20px);line-height:1}
+.pse button .z{font-size:10px;color:var(--muted)}
+.pse button.met{background:#fdf0f6}.pse button.non{background:#eef8f0}.pse button.edel{background:#f1f1f3}
+.pse button[aria-pressed="true"]{outline:3px solid var(--primary);outline-offset:-1px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:10px 0 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid var(--line)}
+.info-el{margin-top:14px;min-height:60px}
+table.vt{border-collapse:collapse;width:100%;max-width:620px;margin-top:6px}
+table.vt th,table.vt td{border:1px solid var(--line);padding:8px;text-align:center}
+table.vt th{background:#f8e5dc;font-weight:600}
+table.vt td input{width:60px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:640px){.two{grid-template-columns:1fr}}
+.reveal{font-size:14px;color:var(--muted);text-decoration:underline;background:none;border:none;cursor:pointer;padding:6px 0;min-height:36px}
+.split{font-size:22px;font-weight:600}
+.muted{color:var(--muted)}
+.pdfcard .row{margin-top:10px}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 32px;font-size:13px;color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sel{min-height:46px;padding:8px 10px;border-radius:var(--r-md);border:1.5px solid rgba(31,36,48,.25);background:#fff;font-size:16px}
+@media (max-width:860px){.layout{grid-template-columns:1fr}
+ .tasklist{flex-direction:row;flex-wrap:wrap}.tasklist .grp{width:100%}
+ .tasklist li:not(.grp){flex:0 0 auto}.task-btn{width:auto;padding:6px 10px;border-color:var(--line);background:#fff}
+ .task-btn .done{margin-left:4px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <div class="kicker">Chemie · Salze</div>
+      <h1><span class="m">Namen</span> und <span class="x">Formeln</span> von Verbindungen</h1>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="pdfTop" type="button">Merkblatt als PDF</button>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Bereiche">
+    <button class="tab" role="tab" aria-selected="true" aria-controls="p-namen" id="t-namen"><span class="n">1</span>Namen bilden</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="p-wert" id="t-wert"><span class="n">2</span>Wertigkeit</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="p-formel" id="t-formel"><span class="n">3</span>Formel schrittweise</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="p-pruef" id="t-pruef"><span class="n">4</span>Formel prüfen</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="p-pdf" id="t-pdf"><span class="n">5</span>Speichern</button>
+  </nav>
+</header>
+
+<main id="main">
+<!-- 1 NAMEN -->
+<section class="panel active" id="p-namen" role="tabpanel" aria-labelledby="t-namen">
+  <div class="layout">
+    <aside class="card"><h2 style="font-size:18px">Aufgaben</h2><ul class="tasklist" id="nameList"></ul>
+      <div class="progress" id="nameProg"></div></aside>
+    <div>
+      <div class="card">
+        <h2>Namen für Salze bilden</h2>
+        <div class="rule"><span class="cm">Name des Metalls</span> + <span class="cx">Name des Nichtmetalls (Wortstamm)</span> + <span class="ce">id</span><br>
+          Beispiel: Natrium und Chlor bilden <span class="cm">Natrium</span><span class="cx">chlor</span><span class="ce">id</span>. Bei Sauerstoff heißt die Endung <span class="ce">-oxid</span>, bei Schwefel <span class="ce">-sulfid</span>.</div>
+        <div id="nameWork"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 WERTIGKEIT -->
+<section class="panel" id="p-wert" role="tabpanel" aria-labelledby="t-wert">
+  <div class="card">
+    <h2>Wertigkeit aus dem Periodensystem ablesen</h2>
+    <div class="rule"><b>Hauptgruppe I bis IV:</b> Wertigkeit = Nummer der Hauptgruppe (z. B. Magnesium, II. HG: 2).<br>
+      <b>Hauptgruppe V bis VII:</b> Wertigkeit = 8 minus Nummer der Hauptgruppe (z. B. Chlor, VII. HG: 8 − 7 = 1).<br>
+      <b>Nebengruppen-Metalle</b> (z. B. Kupfer, Eisen) haben verschiedene Wertigkeiten. Sie steht als römische Zahl im Namen: Kupfer(II)oxid.</div>
+    <div class="two">
+      <div>
+        <h3>Klicke auf ein Element</h3>
+        <div class="pse" id="pse"></div>
+        <div class="legend"><span><i style="background:#fdf0f6"></i>Metall</span><span><i style="background:#eef8f0"></i>Nichtmetall / Halbmetall</span><span><i style="background:#f1f1f3"></i>Edelgas</span></div>
+        <div class="info-el" id="pseInfo" aria-live="polite"><span class="muted">Hier erscheint, wie du die Wertigkeit des Elements bestimmst.</span></div>
+      </div>
+      <div>
+        <h3>Aufgabe: Gib die Wertigkeiten an</h3>
+        <table class="vt" id="valTable"></table>
+        <div class="row" style="margin-top:12px"><button class="btn" id="valCheck" type="button">Prüfen</button><button class="btn ghost" id="valMore" type="button">Neue Elemente üben</button></div>
+        <div class="fb" id="valFb" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 FORMEL -->
+<section class="panel" id="p-formel" role="tabpanel" aria-labelledby="t-formel">
+  <div class="layout">
+    <aside class="card"><h2 style="font-size:18px">Aufgaben</h2><ul class="tasklist" id="formList"></ul>
+      <div class="progress" id="formProg"></div></aside>
+    <div class="card" id="formWork"></div>
+  </div>
+</section>
+
+<!-- 4 PRÜFEN -->
+<section class="panel" id="p-pruef" role="tabpanel" aria-labelledby="t-pruef">
+  <div class="card">
+    <h2>Ist meine Formel richtig?</h2>
+    <p class="lead">Gib den Namen der Verbindung und deine Formel ein. Die App sagt dir, ob sie stimmt, und wenn nicht, an welchem Schritt du nachbessern solltest. Zahlen einfach normal tippen: MgCl2 wird zu MgCl<sub>2</sub>.</p>
+    <div class="row" style="align-items:flex-end">
+      <div class="field"><label for="ckName">Name der Verbindung</label><input class="txt wide" id="ckName" list="nameSuggest" placeholder="z. B. Aluminiumoxid" autocomplete="off"></div>
+      <div class="field"><label for="ckFormula">Deine Formel</label><input class="txt" id="ckFormula" placeholder="z. B. Al2O3" autocomplete="off" style="width:180px"></div>
+      <button class="btn" id="ckBtn" type="button">Formel prüfen</button>
+    </div>
+    <datalist id="nameSuggest"></datalist>
+    <div class="preview" id="ckPrev" aria-live="polite"></div>
+    <div class="fb" id="ckFb" aria-live="polite"></div>
+    <div id="ckWay"></div>
+  </div>
+</section>
+
+<!-- 5 PDF -->
+<section class="panel" id="p-pdf" role="tabpanel" aria-labelledby="t-pdf">
+  <div class="card pdfcard">
+    <h2>Merkblatt speichern</h2>
+    <p class="lead">Das PDF enthält die Regeln zur Namensbildung, das Ablesen der Wertigkeit, die Kreuzregel in fünf Schritten und durchgerechnete Beispiele. Wenn du möchtest, kommen deine gelösten Aufgaben als eigene Seite dazu.</p>
+    <div class="row" style="align-items:flex-end">
+      <div class="field"><label for="pdfName">Name oder Kürzel (freiwillig)</label><input class="txt" id="pdfName" style="width:240px" autocomplete="off"></div>
+      <label class="row" style="gap:8px;min-height:44px"><input type="checkbox" id="pdfResults" checked style="width:20px;height:20px"> Meine Ergebnisse anhängen</label>
+    </div>
+    <div class="row"><button class="btn" id="pdfBtn" type="button">PDF herunterladen</button><button class="btn ghost" id="resetBtn" type="button">Fortschritt zurücksetzen</button></div>
+    <h3 style="margin-top:24px">Lernstand mitnehmen</h3>
+    <p class="muted" style="margin:0 0 4px;max-width:68ch">Beim Neuladen der Seite ist der Fortschritt weg. Sichere ihn als Datei und lade ihn später wieder, auch auf einem anderen Gerät.</p>
+    <div class="row"><button class="btn ghost" id="saveState" type="button">Lernstand sichern</button><button class="btn ghost" id="loadState" type="button">Lernstand laden</button><input type="file" id="loadFile" accept=".json,application/json" hidden></div>
+    <div class="fb" id="pdfFb" aria-live="polite"></div>
+  </div>
+</section>
+</main>
+<footer>Deine Eingaben werden nicht übertragen. Sichere deinen Lernstand im Bereich „Speichern“.</footer>
+
+<script>
+'use strict';
+/* ---------- Daten ---------- */
+const METALS = {
+  Li:{name:'Lithium',sym:'Li',hg:1,v:[1]}, Na:{name:'Natrium',sym:'Na',hg:1,v:[1]}, K:{name:'Kalium',sym:'K',hg:1,v:[1]},
+  Mg:{name:'Magnesium',sym:'Mg',hg:2,v:[2]}, Ca:{name:'Calcium',sym:'Ca',hg:2,v:[2]}, Ba:{name:'Barium',sym:'Ba',hg:2,v:[2]},
+  Al:{name:'Aluminium',sym:'Al',hg:3,v:[3]},
+  Cu:{name:'Kupfer',sym:'Cu',ng:true,v:[1,2]}, Fe:{name:'Eisen',sym:'Fe',ng:true,v:[2,3]}, Ag:{name:'Silber',sym:'Ag',ng:true,v:[1]}
+};
+const NONMETALS = {
+  F:{name:'Fluor',sym:'F',hg:7,stem:'fluor',end:'id'}, Cl:{name:'Chlor',sym:'Cl',hg:7,stem:'chlor',end:'id'},
+  Br:{name:'Brom',sym:'Br',hg:7,stem:'brom',end:'id'}, I:{name:'Iod',sym:'I',hg:7,stem:'iod',end:'id'},
+  O:{name:'Sauerstoff',sym:'O',hg:6,stem:'ox',end:'id'}, S:{name:'Schwefel',sym:'S',hg:6,stem:'sulf',end:'id'},
+  N:{name:'Stickstoff',sym:'N',hg:5,stem:'nitr',end:'id'}
+};
+const ROM = ['','I','II','III','IV','V','VI','VII','VIII'];
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function xVal(x){return 8-x.hg}
+function makeComp(m,x,mv){const M=METALS[m],X=NONMETALS[x];mv=mv||M.v[0];const xv=xVal(X);
+  const im=xv, ix=mv, g=gcd(im,ix);
+  return {m,x,M,X,mv,xv,im,ix,g,rm:im/g,rx:ix/g,name:M.name+(M.ng?'('+ROM[mv]+')':'')+X.stem+X.end};}
+function fStr(sym1,n1,sym2,n2,keep1){return sym1+((n1!==1||keep1)?n1:'')+sym2+((n2!==1||keep1)?n2:'');}
+function finalF(c){return fStr(c.M.sym,c.rm,c.X.sym,c.rx);}
+function html(s){return String(s).replace(/(\d+)/g,'<sub>$1</sub>');}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function fHtml(s){return html(esc(s));}
+function colorName(c){return `<span class="cm">${c.M.name}${c.M.ng?'('+ROM[c.mv]+')':''}</span><span class="cx">${c.X.stem}</span><span class="ce">${c.X.end}</span>`;}
+
+/* ---------- Speicher ---------- */
+const KEY='salze-namen-formeln-v1';
+let store={done:{},answers:{}};
+function save(){}
+function refreshAll(){showName(curName);showForm(curForm);}
+document.getElementById('saveState').onclick=()=>{const blob=new Blob([JSON.stringify({app:KEY,datum:new Date().toISOString(),...store},null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Lernstand-Namen-Formeln.json';document.body.appendChild(a);a.click();a.remove();
+  const f=document.getElementById('pdfFb');f.className='fb show ok';f.textContent='Der Lernstand wurde als Datei gespeichert. Lade ihn beim nächsten Mal mit „Lernstand laden“.';};
+document.getElementById('loadState').onclick=()=>document.getElementById('loadFile').click();
+document.getElementById('loadFile').onchange=e=>{const file=e.target.files[0];if(!file)return;const rd=new FileReader();
+  rd.onload=()=>{const f=document.getElementById('pdfFb');try{const d=JSON.parse(rd.result);if(d.app!==KEY||!d.done)throw 0;store={done:d.done,answers:d.answers||{}};refreshAll();f.className='fb show ok';f.textContent='Lernstand geladen: '+Object.keys(store.done).length+' gelöste Aufgaben.';}
+    catch(err){f.className='fb show err';f.textContent='Diese Datei ist kein Lernstand dieser App.';}e.target.value='';};rd.readAsText(file);};
+function markDone(id,answer){store.done[id]=true;if(answer)store.answers[id]=answer;save();}
+
+/* ---------- Tabs ---------- */
+const tabs=[...document.querySelectorAll('.tab')];
+function openTab(t){tabs.forEach(b=>{const on=b===t;b.setAttribute('aria-selected',on);document.getElementById(b.getAttribute('aria-controls')).classList.toggle('active',on);});}
+tabs.forEach(t=>t.addEventListener('click',()=>openTab(t)));
+document.getElementById('pdfTop').addEventListener('click',()=>openTab(document.getElementById('t-pdf')));
+
+/* ---------- Normalisierung ---------- */
+function normName(s){return s.toLowerCase().replace(/[\s\-–]/g,'').replace(/jod/g,'iod');}
+function normFormulaInput(s){const map={'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9'};
+  return s.replace(/[₀-₉]/g,d=>map[d]).replace(/\s+/g,'');}
+
+/* ---------- Namensprüfung ---------- */
+function diagnoseName(input,c){
+  const raw=input.trim(); if(!raw) return {ok:false,msg:'Gib zuerst einen Namen ein.'};
+  const n=normName(raw), target=normName(c.name);
+  if(n===target){
+    const capOk=raw[0]===raw[0].toUpperCase();
+    return {ok:true,msg:capOk?'':' Tipp: Namen von Stoffen schreibt man groß.'};
+  }
+  const mN=c.M.name.toLowerCase(), xN=c.X.name.toLowerCase();
+  if(n.startsWith(c.X.stem)||n.startsWith(xN)) return {ok:false,msg:'Das <span class="cm">Metall</span> steht im Namen immer zuerst.'};
+  if(!n.startsWith(mN)) return {ok:false,msg:`Beginne mit dem Namen des Metalls: <span class="cm">${c.M.name}</span>.`};
+  let rest=n.slice(mN.length);
+  if(c.M.ng){
+    const mm=rest.match(/^\(([ivx]+)\)/);
+    if(!mm){
+      if(/^\(\d\)/.test(rest)) return {ok:false,msg:'Die Wertigkeit wird als <b>römische Zahl</b> in Klammern geschrieben, z. B. (II).'};
+      return {ok:false,msg:`${c.M.name} ist ein Nebengruppen-Metall. Gib die Wertigkeit als römische Zahl in Klammern an: ${c.M.name}(${ROM[c.mv]})…`};
+    }
+    if(mm[1].toUpperCase()!==ROM[c.mv]) return {ok:false,msg:`Die römische Zahl stimmt nicht. ${c.M.name} hat hier die Wertigkeit ${c.mv}, also (${ROM[c.mv]}).`};
+    rest=rest.slice(mm[0].length);
+  } else if(/^\(/.test(rest)) return {ok:false,msg:`Bei ${c.M.name} (Hauptgruppe) schreibt man keine römische Zahl, die Wertigkeit ist immer gleich.`};
+  const want=c.X.stem+c.X.end;
+  if(rest===want) return {ok:true,msg:''};
+  if(c.x==='O'&&rest.startsWith('sauerstoff')) return {ok:false,msg:'Bei Sauerstoff heißt die Endung <span class="ce">-oxid</span>.'};
+  if(c.x==='S'&&rest.startsWith('schwefel')) return {ok:false,msg:'Bei Schwefel heißt die Endung <span class="ce">-sulfid</span>.'};
+  if(c.x==='N'&&rest.startsWith('stickstoff')) return {ok:false,msg:'Bei Stickstoff heißt die Endung <span class="ce">-nitrid</span>.'};
+  if(rest===xN||rest===c.X.stem) return {ok:false,msg:'Es fehlt die Endung <span class="ce">-id</span>.'};
+  if(rest.startsWith(c.X.stem)&&rest!==want) return {ok:false,msg:'Fast: Prüfe die Endung. Sie lautet <span class="ce">-id</span>.'};
+  // anderer Partner?
+  for(const k in NONMETALS){const X=NONMETALS[k]; if(rest===X.stem+X.end) return {ok:false,msg:`Das ist der Name mit ${X.name}. Gesucht ist die Verbindung mit <span class="cx">${c.X.name}</span>.`};}
+  return {ok:false,msg:`Der zweite Teil stimmt noch nicht. Nimm den Wortstamm von <span class="cx">${c.X.name}</span> und hänge <span class="ce">-id</span> an.`};
+}
+
+/* ---------- Formelprüfung ---------- */
+function parseFormula(s){const m=s.match(/^([A-Z][a-z]?)(\d*)([A-Z][a-z]?)(\d*)$/);
+  if(!m) return null; return {s1:m[1],n1:m[2]===''?1:+m[2],e1:m[2]==='1',s2:m[3],n2:m[4]===''?1:+m[4],e2:m[4]==='1',raw:s};}
+function diagnoseFormula(input,c){
+  const s=normFormulaInput(input);
+  if(!s) return {ok:false,step:0,msg:'Gib zuerst eine Formel ein.'};
+  const target=finalF(c);
+  if(s===target) return {ok:true,msg:''};
+  const cands=[target,fStr(c.M.sym,c.rm,c.X.sym,c.rx,true),fStr(c.M.sym,c.im,c.X.sym,c.ix),fStr(c.X.sym,c.rx,c.M.sym,c.rm)];
+  if(cands.some(t=>t.toLowerCase()===s.toLowerCase())||/^[a-z]/.test(s)) {
+    if(!parseFormula(s)||s.toLowerCase()===target.toLowerCase())
+      return {ok:false,step:1,msg:`Achte auf Groß- und Kleinschreibung: Elementsymbole beginnen mit einem Großbuchstaben, der zweite Buchstabe ist klein (<b>${c.M.sym}</b>, <b>${c.X.sym}</b>).`};
+  }
+  const p=parseFormula(s);
+  if(!p){
+    if(/[A-Z][a-z]?\d*[A-Z][a-z]?\d*[A-Z]/.test(s)) return {ok:false,step:1,msg:'Ein Salz aus zwei Elementen hat genau zwei Elementsymbole in der Formel.'};
+    if(/[^A-Za-z0-9]/.test(s)) return {ok:false,step:1,msg:'In der Formel stehen nur Elementsymbole und Zahlen, keine Klammern oder Zeichen.'};
+    return {ok:false,step:1,msg:`Die Formel ist nicht lesbar. Schreibe die Elementsymbole <b>${c.M.sym}</b> und <b>${c.X.sym}</b> mit den Zahlen dahinter.`};
+  }
+  if(p.s1===c.X.sym&&p.s2===c.M.sym) return {ok:false,step:1,msg:`Das Metall steht in der Formel vorne: zuerst <b>${c.M.sym}</b>, dann <b>${c.X.sym}</b>.`};
+  if(p.s1!==c.M.sym) return {ok:false,step:1,msg:`Das Elementsymbol für ${c.M.name} ist <b>${c.M.sym}</b>, nicht ${esc(p.s1)}.`};
+  if(p.s2!==c.X.sym) return {ok:false,step:1,msg:`Das Elementsymbol für ${c.X.name} ist <b>${c.X.sym}</b>, nicht ${esc(p.s2)}.`};
+  const a=p.n1,b=p.n2;
+  if(a===c.rm&&b===c.rx&&(p.e1||p.e2)) return {ok:false,step:5,msg:'Die Zahlen stimmen. Aber: Ist der Index eine <b>1</b>, lässt man ihn weg.'};
+  if(a*c.rx===b*c.rm) return {ok:false,step:4,msg:`Das Verhältnis stimmt, aber die Indizes ${a} und ${b} sind beide durch ${gcd(a,b)} teilbar. <b>Kürze</b> sie, damit die kleinste Einheit dasteht.`};
+  if(c.mv!==c.xv&&a*c.xv===b*c.mv) return {ok:false,step:3,msg:`Kreuzregel beachten: Die Wertigkeit des Metalls (${c.mv}) wird zum Index beim <b>${c.X.sym}</b>, die Wertigkeit von ${c.X.name} (${c.xv}) zum Index beim <b>${c.M.sym}</b>, also über Kreuz.`};
+  return {ok:false,step:2,msg:`Die Anzahl der Teilchen stimmt nicht. Prüfe die Wertigkeiten: ${c.M.name} ${c.M.ng?'(aus dem Namen: '+ROM[c.mv]+')':''} und ${c.X.name} (${c.X.hg}. Hauptgruppe).`};
+}
+
+/* ---------- Aufgaben ---------- */
+const NAME_TASKS=[
+ {grp:'Arbeitsblatt: Halogenide'},
+ {id:'n1',m:'Na',x:'F'},{id:'n2',m:'Li',x:'I'},{id:'n3',m:'Mg',x:'Cl'},{id:'n4',m:'Ca',x:'Br'},
+ {grp:'Arbeitsblatt: Oxide und Sulfide'},
+ {id:'n5',m:'K',x:'O'},{id:'n6',m:'Li',x:'O'},{id:'n7',m:'Mg',x:'S'},{id:'n8',m:'Ca',x:'S'},
+ {grp:'Zusatz: Nebengruppen'},
+ {id:'n9',m:'Cu',x:'O',mv:2},{id:'n10',m:'Fe',x:'Cl',mv:3},
+ {grp:'Zusatz: Name aus der Formel'},
+ {id:'r1',m:'Cu',x:'O',mv:1,rev:true},{id:'r2',m:'Fe',x:'O',mv:3,rev:true},{id:'r3',m:'Al',x:'Br',rev:true},{id:'r4',m:'Fe',x:'S',mv:2,rev:true}
+];
+const FORM_TASKS=[
+ {grp:'Beispiele (Arbeitsblatt)'},
+ {id:'b1',m:'Na',x:'Cl',lbl:'★'},{id:'b2',m:'Mg',x:'Cl',lbl:'★'},{id:'b3',m:'Mg',x:'O',lbl:'★'},{id:'b4',m:'Cu',x:'O',mv:1,lbl:'★'},
+ {grp:'Aufgaben a bis i'},
+ {id:'fa',m:'Li',x:'Br',lbl:'a'},{id:'fb',m:'Ca',x:'I',lbl:'b'},{id:'fc',m:'K',x:'O',lbl:'c'},{id:'fd',m:'Mg',x:'S',lbl:'d'},
+ {id:'fe',m:'Al',x:'O',lbl:'e'},{id:'ff',m:'Cu',x:'O',mv:2,lbl:'f'},{id:'fg',m:'Ag',x:'Cl',lbl:'g'},{id:'fh',m:'Fe',x:'Cl',mv:2,lbl:'h'},{id:'fi',m:'Fe',x:'Cl',mv:3,lbl:'i'},
+ {grp:'Weiter üben'},
+ {id:'zz',random:true,lbl:'?'}
+];
+NAME_TASKS.forEach(t=>{if(t.id)t.c=makeComp(t.m,t.x,t.mv)});
+FORM_TASKS.forEach(t=>{if(t.id&&!t.random)t.c=makeComp(t.m,t.x,t.mv)});
+
+function renderList(el,tasks,cur,onPick,titleFn){
+  el.innerHTML='';let n=0;
+  tasks.forEach(t=>{
+    const li=document.createElement('li');
+    if(t.grp){li.className='grp';li.textContent=t.grp;el.appendChild(li);return;}
+    const b=document.createElement('button');b.type='button';b.className='task-btn'+(store.done[t.id]?' is-done':'');
+    if(t===cur)b.setAttribute('aria-current','true');
+    b.innerHTML=`<span class="lbl">${t.lbl||(++n)}</span><span>${titleFn(t)}</span><span class="done" aria-label="${store.done[t.id]?'gelöst':'offen'}"></span>`;
+    b.addEventListener('click',()=>onPick(t));li.appendChild(b);el.appendChild(li);
+  });
+}
+function prog(el,tasks){const ids=tasks.filter(t=>t.id&&!t.random);const d=ids.filter(t=>store.done[t.id]).length;
+  el.innerHTML=`${d} von ${ids.length} gelöst<div class="bar"><span style="width:${100*d/ids.length}%"></span></div>`;}
+
+/* ---------- 1 Namen ---------- */
+let curName=NAME_TASKS[1];
+function nameTitle(t){return t.rev?fHtml(finalF(t.c)):`${t.c.M.name} + ${t.c.X.name}`;}
+function showName(t){
+  curName=t;renderList(document.getElementById('nameList'),NAME_TASKS,t,showName,nameTitle);prog(document.getElementById('nameProg'),NAME_TASKS);
+  const c=t.c,w=document.getElementById('nameWork');
+  let prompt;
+  if(t.rev){
+    prompt=`<p class="prompt">Wie heißt die Verbindung <b class="split">${fHtml(finalF(c))}</b>?</p>`;
+  } else {
+    prompt=`<p class="prompt"><span class="cm">${c.M.name}</span>${c.M.ng?` <span class="muted">(Wertigkeit ${ROM[c.mv]})</span>`:''}<span class="plus">+</span><span class="cx">${c.X.name}</span><span class="plus">→</span>?</p>`;
+  }
+  w.innerHTML=`${prompt}
+   <div class="row"><label class="sr" for="nIn">Name des Salzes</label><input class="txt wide" id="nIn" autocomplete="off" placeholder="Name des Salzes"><button class="btn" id="nChk" type="button">Prüfen</button><button class="btn ghost" id="nTip" type="button">Tipp</button></div>
+   <div class="fb" id="nFb" aria-live="polite"></div>
+   <div class="row" style="margin-top:14px"><button class="btn ghost small" id="nNext" type="button">Nächste Aufgabe</button><button class="reveal" id="nSol" type="button">Lösung zeigen</button></div>`;
+  const inp=w.querySelector('#nIn'),fb=w.querySelector('#nFb');let tip=0;
+  if(store.answers[t.id])inp.value=store.answers[t.id];
+  const check=()=>{const r=diagnoseName(inp.value,c);fb.className='fb show '+(r.ok?'ok':'err');inp.className='txt wide '+(r.ok?'is-ok':'is-err');
+    if(r.ok){fb.innerHTML=`<b>Richtig:</b> <span class="split">${colorName(c)}</span>`+(r.msg?`<br>${r.msg}`:'')+(t.rev?'':`<br><span class="muted">Die Formel dazu bildest du im Bereich 3.</span>`);markDone(t.id,c.name);renderList(document.getElementById('nameList'),NAME_TASKS,t,showName,nameTitle);prog(document.getElementById('nameProg'),NAME_TASKS);}
+    else fb.innerHTML=r.msg;};
+  w.querySelector('#nChk').onclick=check;inp.addEventListener('keydown',e=>{if(e.key==='Enter')check();});
+  w.querySelector('#nTip').onclick=()=>{tip++;fb.className='fb show hint';
+    if(t.rev&&c.M.ng){fb.innerHTML=tip===1?`Bestimme zuerst die Elemente: <b>${c.M.sym}</b> = ${c.M.name}, <b>${c.X.sym}</b> = ${c.X.name}. ${c.M.name} ist ein Nebengruppen-Metall, du brauchst also seine Wertigkeit.`:
+      `Rückwärts rechnen: ${c.X.name} hat die Wertigkeit ${c.xv}. In der Formel stehen ${c.rx}× ${c.X.sym}, also ${c.rx}·${c.xv} = ${c.rx*c.xv}. Das teilen sich ${c.rm}× ${c.M.sym}: ${c.rx*c.xv} : ${c.rm} = <b>${c.mv}</b>. Also ${c.M.name}(${ROM[c.mv]})…`;}
+    else if(t.rev){fb.innerHTML=`<b>${c.M.sym}</b> ist ${c.M.name}, <b>${c.X.sym}</b> ist ${c.X.name}. Die Zahlen brauchst du für den Namen nicht, denn ${c.M.name} hat immer dieselbe Wertigkeit.`;}
+    else fb.innerHTML=tip===1?`Schreibe zuerst den Namen des Metalls: <span class="cm">${c.M.name}</span>${c.M.ng?' und dahinter die Wertigkeit als römische Zahl in Klammern':''}.`:
+      `Dann folgt der Wortstamm <span class="cx">${c.X.stem}</span> und die Endung <span class="ce">${c.X.end}</span>.`;};
+  w.querySelector('#nSol').onclick=()=>{fb.className='fb show hint';fb.innerHTML=`Lösung: <span class="split">${colorName(c)}</span>`;};
+  w.querySelector('#nNext').onclick=()=>{const list=NAME_TASKS.filter(x=>x.id);const i=list.indexOf(t);const open=list.slice(i+1).concat(list.slice(0,i)).find(x=>!store.done[x.id])||list[(i+1)%list.length];showName(open);};
+}
+
+/* ---------- 2 Wertigkeit ---------- */
+const PSE=[
+ ['H',1,1,'non'],null,null,null,null,null,null,['He',2,8,'edel'],
+ ['Li',3,1,'met'],['Be',4,2,'met'],['B',5,3,'non'],['C',6,4,'non'],['N',7,5,'non'],['O',8,6,'non'],['F',9,7,'non'],['Ne',10,8,'edel'],
+ ['Na',11,1,'met'],['Mg',12,2,'met'],['Al',13,3,'met'],['Si',14,4,'non'],['P',15,5,'non'],['S',16,6,'non'],['Cl',17,7,'non'],['Ar',18,8,'edel'],
+ ['K',19,1,'met'],['Ca',20,2,'met'],['Ga',31,3,'met'],['Ge',32,4,'non'],['As',33,5,'non'],['Se',34,6,'non'],['Br',35,7,'non'],['Kr',36,8,'edel'],
+ ['Rb',37,1,'met'],['Sr',38,2,'met'],['In',49,3,'met'],['Sn',50,4,'met'],['Sb',51,5,'non'],['Te',52,6,'non'],['I',53,7,'non'],['Xe',54,8,'edel']
+];
+const ENAMES={H:'Wasserstoff',He:'Helium',Li:'Lithium',Be:'Beryllium',B:'Bor',C:'Kohlenstoff',N:'Stickstoff',O:'Sauerstoff',F:'Fluor',Ne:'Neon',Na:'Natrium',Mg:'Magnesium',Al:'Aluminium',Si:'Silicium',P:'Phosphor',S:'Schwefel',Cl:'Chlor',Ar:'Argon',K:'Kalium',Ca:'Calcium',Ga:'Gallium',Ge:'Germanium',As:'Arsen',Se:'Selen',Br:'Brom',Kr:'Krypton',Rb:'Rubidium',Sr:'Strontium',In:'Indium',Sn:'Zinn',Sb:'Antimon',Te:'Tellur',I:'Iod',Xe:'Xenon'};
+function valOf(hg){return hg<=4?hg:8-hg;}
+function valExplain(sym){const e=PSE.find(p=>p&&p[0]===sym);const hg=e[2];
+  if(hg===8)return `<b>${ENAMES[sym]} (${sym})</b> steht in der VIII. Hauptgruppe (Edelgase). 8 − 8 = 0: Edelgase bilden praktisch keine Salze.`;
+  return hg<=4?`<b>${ENAMES[sym]} (${sym})</b> steht in der <b>${ROM[hg]}. Hauptgruppe</b>. Bei Hauptgruppe I bis IV gilt: Wertigkeit = Gruppennummer = <span class="valtag ${e[3]==='met'?'m':'x'}">${hg}</span>`:
+   `<b>${ENAMES[sym]} (${sym})</b> steht in der <b>${ROM[hg]}. Hauptgruppe</b>. Bei Hauptgruppe V bis VII gilt: Wertigkeit = 8 − ${hg} = <span class="valtag x">${8-hg}</span>`;}
+(function buildPSE(){const el=document.getElementById('pse');
+  for(let g=1;g<=8;g++){const d=document.createElement('div');d.className='hd';d.textContent=ROM[g];el.appendChild(d);}
+  PSE.forEach(p=>{if(!p){el.appendChild(document.createElement('div'));return;}
+    const b=document.createElement('button');b.type='button';b.className=p[3];b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',ENAMES[p[0]]);
+    b.innerHTML=`<span class="z">${p[1]}</span><span class="s">${p[0]}</span>`;
+    b.onclick=()=>{el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');document.getElementById('pseInfo').innerHTML=valExplain(p[0]);};
+    el.appendChild(b);});})();
+let valSet=['Na','B','O','Al','Cl'];
+function buildValTable(){const t=document.getElementById('valTable');
+  t.innerHTML=`<tr><th scope="row">Element</th>${valSet.map(s=>`<td>${ENAMES[s]}</td>`).join('')}</tr><tr><th scope="row">Wertigkeit</th>${valSet.map((s,i)=>`<td><label class="sr" for="v${i}">Wertigkeit ${ENAMES[s]}</label><input class="txt num" id="v${i}" inputmode="numeric" maxlength="1"></td>`).join('')}</tr>`;
+  document.getElementById('valFb').className='fb';}
+buildValTable();
+document.getElementById('valCheck').onclick=()=>{let ok=0;const msgs=[];
+  valSet.forEach((s,i)=>{const inp=document.getElementById('v'+i);const e=PSE.find(p=>p&&p[0]===s);const v=valOf(e[2]);
+    const good=+inp.value===v&&inp.value!=='';inp.classList.toggle('is-ok',good);inp.classList.toggle('is-err',!good);
+    if(good)ok++;else msgs.push(e[2]>4?`${ENAMES[s]}: ${ROM[e[2]]}. Hauptgruppe, also 8 − ${e[2]} rechnen.`:`${ENAMES[s]}: Schau, in welcher Hauptgruppe es steht.`);});
+  const fb=document.getElementById('valFb');fb.className='fb show '+(ok===valSet.length?'ok':'err');
+  if(ok===valSet.length){fb.innerHTML='<b>Alle richtig.</b> Weiter geht es mit der Formel im Bereich 3.';if(valSet[0]==='Na')markDone('w1');}
+  else fb.innerHTML=`${ok} von ${valSet.length} richtig.<br>`+msgs.join('<br>');};
+document.getElementById('valMore').onclick=()=>{const pool=PSE.filter(p=>p&&p[2]<8).map(p=>p[0]);valSet=[];while(valSet.length<5){const s=pool[Math.floor(Math.random()*pool.length)];if(!valSet.includes(s))valSet.push(s);}buildValTable();};
+
+/* ---------- 3 Formel schrittweise ---------- */
+let curForm=FORM_TASKS[1];
+const STEPNAMES=['Symbole','Wertigkeiten','Kreuzregel','Kürzen','Index 1 weg'];
+function formTitle(t){return t.random?'Zufallsverbindung':t.c.name;}
+function randomComp(){const ms=Object.keys(METALS),xs=['F','Cl','Br','I','O','S','N'];const m=ms[Math.floor(Math.random()*ms.length)];const x=xs[Math.floor(Math.random()*xs.length)];const M=METALS[m];return makeComp(m,x,M.v[Math.floor(Math.random()*M.v.length)]);}
+function crossSVG(){return `<svg width="70" height="62" viewBox="0 0 70 62" aria-hidden="true"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1f6fb2"/></marker></defs><line x1="6" y1="8" x2="60" y2="54" stroke="#1f6fb2" stroke-width="2.2" marker-end="url(#ah)"/><line x1="64" y1="8" x2="10" y2="54" stroke="#1f6fb2" stroke-width="2.2" marker-end="url(#ah)"/></svg>`;}
+function showForm(t){
+  curForm=t;renderList(document.getElementById('formList'),FORM_TASKS,t,showForm,formTitle);prog(document.getElementById('formProg'),FORM_TASKS);
+  const c=t.random?randomComp():t.c;const id=t.id;
+  const w=document.getElementById('formWork');let step=0;const st={};
+  function header(){return `<h2>Formel für <span class="split">${colorName(c)}</span></h2>
+    <ol class="steps">${STEPNAMES.map((n,i)=>`<li class="${i<step?'fin':i===step?'cur':''}"><span class="sn">Schritt ${i+1}</span>${n}</li>`).join('')}</ol>`;}
+  function fb(type,msg){const f=w.querySelector('.fb');f.className='fb show '+type;f.innerHTML=msg;}
+  function draw(){
+    let body='';
+    if(step===0){body=`<div class="step-box"><h3>Schritt 1: Elementsymbole aufschreiben</h3><p>Aus welchen Elementen besteht ${c.name}? Schreibe ihre Symbole auf, das Metall zuerst.</p>
+      <div class="formula-stage"><div class="elem-col"><label class="nm" for="s1">${c.M.name}</label><input class="txt sym" id="s1" maxlength="2" autocomplete="off"></div>
+      <div class="elem-col"><label class="nm" for="s2">${c.X.name}</label><input class="txt sym" id="s2" maxlength="2" autocomplete="off"></div></div></div>`;}
+    if(step===1){body=`<div class="step-box"><h3>Schritt 2: Wertigkeiten darüber schreiben</h3><p>Lies die Wertigkeit ab und schreibe sie über das Symbol.${c.M.ng?' Bei Nebengruppen-Metallen steht sie als römische Zahl im Namen.':''}</p>
+      <div class="formula-stage"><div class="elem-col"><label class="sr" for="w1">Wertigkeit ${c.M.name}</label><input class="txt num m" id="w1" inputmode="numeric" maxlength="1"><span class="big-sym">${c.M.sym}</span></div>
+      <div class="elem-col"><label class="sr" for="w2">Wertigkeit ${c.X.name}</label><input class="txt num x" id="w2" inputmode="numeric" maxlength="1"><span class="big-sym">${c.X.sym}</span></div></div></div>`;}
+    if(step===2){body=`<div class="step-box"><h3>Schritt 3: Kreuzregel anwenden</h3><p>Die Wertigkeit jedes Elements wird über Kreuz zum <b>tiefgestellten Index</b> des anderen Elements. Schreibe auch die 1 hin, falls sie vorkommt.</p>
+      <div class="cross"><span class="valtag m">${c.mv}</span>${crossSVG()}<span class="valtag x">${c.xv}</span><span class="big-sym">${c.M.sym}</span><span class="big-sym">${c.X.sym}</span></div>
+      <div class="formula-stage" style="margin-top:16px"><div class="idx-in">${c.M.sym}<label class="sr" for="i1">Index bei ${c.M.sym}</label><input class="txt num" id="i1" inputmode="numeric" maxlength="1"></div>
+      <div class="idx-in">${c.X.sym}<label class="sr" for="i2">Index bei ${c.X.sym}</label><input class="txt num" id="i2" inputmode="numeric" maxlength="1"></div></div></div>`;}
+    if(step===3){body=`<div class="step-box"><h3>Schritt 4: Kürzen, falls möglich</h3><p>Du hast <b class="split">${c.M.sym}<sub class="hl-x">${c.im}</sub>${c.X.sym}<sub class="hl-m">${c.ix}</sub></b>. Sind beide Indizes durch dieselbe Zahl (größer als 1) teilbar?</p>
+      <div class="yn"><button class="btn ghost" id="yes" type="button">Ja, kürzen</button><button class="btn ghost" id="no" type="button">Nein</button></div><div id="kz"></div></div>`;}
+    if(step===4){body=`<div class="step-box"><h3>Schritt 5: Index 1 weglassen und Formel schreiben</h3><p>Du hast <b class="split">${c.M.sym}<sub>${c.rm}</sub>${c.X.sym}<sub>${c.rx}</sub></b>. Ist ein Index 1, lässt man ihn weg. Schreibe die fertige Formel. Zahlen einfach normal tippen.</p>
+      <div class="row"><label class="sr" for="ff">Fertige Formel</label><input class="txt" id="ff" style="width:200px" autocomplete="off" placeholder="Formel"></div><div class="preview" id="ffp"></div></div>`;}
+    if(step===5){const chain=[`<span>${c.M.sym}<sub>${c.im}</sub>${c.X.sym}<sub>${c.ix}</sub></span>`];
+      if(c.g>1)chain.push(`<span class="arr">kürzen durch ${c.g}</span><span>${c.M.sym}<sub>${c.rm}</sub>${c.X.sym}<sub>${c.rx}</sub></span>`);
+      if(c.rm===1||c.rx===1)chain.push(`<span class="arr">Index 1 weglassen</span><span>${fHtml(finalF(c))}</span>`);
+      body=`<div class="step-box"><h3>Geschafft: ${c.name} = <span class="split">${fHtml(finalF(c))}</span></h3><p>Dein Lösungsweg:</p>
+      <div class="cross"><span class="valtag m">${c.mv}</span>${crossSVG()}<span class="valtag x">${c.xv}</span><span class="big-sym">${c.M.sym}</span><span class="big-sym">${c.X.sym}</span></div>
+      <div class="chain">${chain.join('<span class="arr">→</span>')}</div>
+      <p class="muted">Eine Einheit ${c.name} besteht aus ${c.rm} ${c.M.name}-Teilchen und ${c.rx} ${c.X.name}-Teilchen.</p>
+      <div class="row"><button class="btn" id="nextT" type="button">Nächste Aufgabe</button><button class="btn ghost" id="again" type="button">Noch einmal</button></div></div>`;}
+    const controls=step<5?`<div class="row" style="margin-top:16px">${step!==3?'<button class="btn" id="chk" type="button">Prüfen</button>':''}<button class="btn ghost" id="tip" type="button">Tipp</button><button class="reveal" id="sol" type="button">Lösung für diesen Schritt</button></div>`:'';
+    w.innerHTML=header()+body+controls+'<div class="fb" aria-live="polite"></div>';
+    wire();
+    const first=w.querySelector('input');if(first)first.focus({preventScroll:true});
+  }
+  function next(){step++;draw();}
+  function wire(){
+    const q=s=>w.querySelector(s);let tips=0;
+    const onEnter=fn=>w.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')fn();}));
+    if(step===0){const go=()=>{const a=q('#s1').value.trim(),b=q('#s2').value.trim();const okA=a===c.M.sym,okB=b===c.X.sym;
+        q('#s1').className='txt sym '+(okA?'is-ok':'is-err');q('#s2').className='txt sym '+(okB?'is-ok':'is-err');
+        if(okA&&okB)return next();
+        const bad=[];[[a,c.M],[b,c.X]].forEach(([v,E])=>{if(v!==E.sym){if(v.toLowerCase()===E.sym.toLowerCase())bad.push(`${E.name}: Erster Buchstabe groß, zweiter klein.`);else bad.push(`${E.name}: Schau im Periodensystem nach.`);}});
+        fb('err',bad.join('<br>'));};
+      q('#chk').onclick=go;onEnter(go);
+      q('#tip').onclick=()=>fb('hint','Elementsymbole haben einen oder zwei Buchstaben, der erste ist immer groß. Oft sind es die Anfangsbuchstaben des lateinischen Namens (Natrium: Na, Kalium: K, Kupfer: Cu, Eisen: Fe, Silber: Ag).');
+      q('#sol').onclick=()=>{q('#s1').value=c.M.sym;q('#s2').value=c.X.sym;fb('hint','Die Symbole sind eingetragen. Klicke auf Prüfen.');};}
+    if(step===1){const go=()=>{const a=+q('#w1').value,b=+q('#w2').value;const okA=a===c.mv,okB=b===c.xv;
+        q('#w1').className='txt num m '+(okA?'is-ok':'is-err');q('#w2').className='txt num x '+(okB?'is-ok':'is-err');
+        if(okA&&okB)return next();
+        const m=[];if(!okA)m.push(c.M.ng?`${c.M.name}: Die Wertigkeit steht im Namen als römische Zahl (${ROM[c.mv]}).`:`${c.M.name} steht in der ${ROM[c.M.hg]}. Hauptgruppe. Bei Gruppe I bis IV ist die Wertigkeit die Gruppennummer.`);
+        if(!okB)m.push(`${c.X.name} steht in der ${ROM[c.X.hg]}. Hauptgruppe. Rechne 8 − ${c.X.hg}.`);fb('err',m.join('<br>'));};
+      q('#chk').onclick=go;onEnter(go);
+      q('#tip').onclick=()=>{tips++;fb('hint',tips===1?'Hauptgruppe I bis IV: Wertigkeit = Gruppennummer. Hauptgruppe V bis VII: Wertigkeit = 8 minus Gruppennummer. Nebengruppen: römische Zahl im Namen.':`${c.M.name}: ${c.M.ng?'römische Zahl ('+ROM[c.mv]+') im Namen':ROM[c.M.hg]+'. Hauptgruppe'}. ${c.X.name}: ${ROM[c.X.hg]}. Hauptgruppe.`);};
+      q('#sol').onclick=()=>{q('#w1').value=c.mv;q('#w2').value=c.xv;fb('hint','Die Wertigkeiten sind eingetragen. Klicke auf Prüfen.');};}
+    if(step===2){const go=()=>{const a=+q('#i1').value,b=+q('#i2').value;const okA=a===c.im,okB=b===c.ix;
+        q('#i1').className='txt num '+(okA?'is-ok':'is-err');q('#i2').className='txt num '+(okB?'is-ok':'is-err');
+        if(okA&&okB)return next();
+        if(a===c.mv&&b===c.xv&&c.mv!==c.xv)fb('err','Du hast die Wertigkeiten unter dasselbe Element geschrieben. Bei der Kreuzregel wandert jede Zahl <b>über Kreuz</b> zum anderen Element.');
+        else fb('err',`Folge den Pfeilen: Die <span class="hl-m">${c.mv}</span> vom ${c.M.sym} kommt nach unten rechts zum ${c.X.sym}, die <span class="hl-x">${c.xv}</span> vom ${c.X.sym} nach unten links zum ${c.M.sym}.`);};
+      q('#chk').onclick=go;onEnter(go);
+      q('#tip').onclick=()=>fb('hint','Der Index beim Metall ist die Wertigkeit des Nichtmetalls. Der Index beim Nichtmetall ist die Wertigkeit des Metalls.');
+      q('#sol').onclick=()=>{q('#i1').value=c.im;q('#i2').value=c.ix;fb('hint','Die Indizes sind eingetragen. Klicke auf Prüfen.');};}
+    if(step===3){
+      q('#no').onclick=()=>{if(c.g===1){next();}else fb('err',`Doch: ${c.im} und ${c.ix} sind beide durch ${c.g} teilbar.`);};
+      q('#yes').onclick=()=>{if(c.g===1){fb('err',`${c.im} und ${c.ix} haben keinen gemeinsamen Teiler außer 1. Hier wird nicht gekürzt.`);return;}
+        q('#kz').innerHTML=`<p style="margin-top:14px">Teile beide Indizes durch dieselbe Zahl:</p><div class="formula-stage"><div class="idx-in">${c.M.sym}<label class="sr" for="k1">gekürzter Index ${c.M.sym}</label><input class="txt num" id="k1" inputmode="numeric" maxlength="1"></div><div class="idx-in">${c.X.sym}<label class="sr" for="k2">gekürzter Index ${c.X.sym}</label><input class="txt num" id="k2" inputmode="numeric" maxlength="1"></div><button class="btn" id="kchk" type="button">Prüfen</button></div>`;
+        const go=()=>{const a=+q('#k1').value,b=+q('#k2').value;if(a===c.rm&&b===c.rx)return next();
+          if(a*c.rx===b*c.rm)fb('err','Das Verhältnis stimmt, aber es geht noch kleiner.');else fb('err',`Teile ${c.im} und ${c.ix} durch ${c.g}.`);};
+        q('#kchk').onclick=go;q('#k1').addEventListener('keydown',e=>{if(e.key==='Enter')go();});q('#k2').addEventListener('keydown',e=>{if(e.key==='Enter')go();});q('#k1').focus();};
+      q('#tip').onclick=()=>fb('hint','In der Formel steht immer die kleinste, sich wiederholende Einheit. Prüfe: Kannst du beide Zahlen durch 2 oder 3 teilen, ohne dass ein Rest bleibt?');
+      q('#sol').onclick=()=>fb('hint',c.g>1?`Ja: ${c.im} und ${c.ix} sind beide durch ${c.g} teilbar. Ergebnis: ${c.M.sym}<sub>${c.rm}</sub>${c.X.sym}<sub>${c.rx}</sub>.`:'Nein, hier kann man nicht kürzen.');}
+    if(step===4){const inp=q('#ff'),pv=q('#ffp');
+      inp.addEventListener('input',()=>{pv.innerHTML=inp.value?fHtml(normFormulaInput(inp.value)):'';});
+      const go=()=>{const r=diagnoseFormula(inp.value,c);inp.className='txt '+(r.ok?'is-ok':'is-err');
+        if(r.ok){if(id&&!t.random)markDone(id,finalF(c));else markDone('rnd-'+c.name,finalF(c));next();renderList(document.getElementById('formList'),FORM_TASKS,t,showForm,formTitle);prog(document.getElementById('formProg'),FORM_TASKS);}
+        else fb('err',r.msg);};
+      q('#chk').onclick=go;onEnter(go);
+      q('#tip').onclick=()=>fb('hint','Schreibe das Metall-Symbol, dann seinen Index (außer 1), dann das Nichtmetall-Symbol und dessen Index (außer 1).');
+      q('#sol').onclick=()=>{inp.value=finalF(c);pv.innerHTML=fHtml(finalF(c));fb('hint','Die Formel ist eingetragen. Klicke auf Prüfen.');};}
+    if(step===5){
+      q('#nextT').onclick=()=>{if(t.random)return showForm(t);const list=FORM_TASKS.filter(x=>x.id);const i=list.indexOf(t);const open=list.slice(i+1).find(x=>x.random||!store.done[x.id])||list[list.length-1];showForm(open);};
+      q('#again').onclick=()=>{step=0;draw();};}
+  }
+  draw();
+}
+
+/* ---------- 4 Prüfen ---------- */
+function parseName(input){
+  const n=normName(input);if(!n)return {err:'Gib den Namen der Verbindung ein.'};
+  const mk=Object.keys(METALS).sort((a,b)=>METALS[b].name.length-METALS[a].name.length).find(k=>n.startsWith(METALS[k].name.toLowerCase()));
+  if(!mk)return {err:'Diesen Metallnamen kennt die App nicht. Möglich sind: '+Object.values(METALS).map(m=>m.name).join(', ')+'.'};
+  const M=METALS[mk];let rest=n.slice(M.name.length);let mv=M.v[0];
+  const rm=rest.match(/^\(([ivx]+)\)/);
+  if(rm){const v=ROM.indexOf(rm[1].toUpperCase());if(!M.v.includes(v))return {err:`${M.name} mit der Wertigkeit ${rm[1].toUpperCase()} kommt hier nicht vor. Möglich: ${M.v.map(v=>'('+ROM[v]+')').join(' oder ')}.`};mv=v;rest=rest.slice(rm[0].length);}
+  else if(M.ng&&M.v.length>1)return {err:`${M.name} hat mehrere Wertigkeiten. Schreibe sie als römische Zahl in den Namen, z. B. ${M.name}(${ROM[M.v[1]]})oxid.`};
+  const xk=Object.keys(NONMETALS).find(k=>rest===NONMETALS[k].stem+NONMETALS[k].end);
+  if(!xk){if(rest.startsWith('sauerstoff'))return {err:'Bei Sauerstoff heißt die Endung -oxid.'};if(rest.startsWith('schwefel'))return {err:'Bei Schwefel heißt die Endung -sulfid.'};
+    return {err:'Die Endung ist unbekannt. Möglich sind: -fluorid, -chlorid, -bromid, -iodid, -oxid, -sulfid, -nitrid.'};}
+  return {c:makeComp(mk,xk,mv)};
+}
+(function(){const dl=document.getElementById('nameSuggest');const seen=new Set();
+  Object.keys(METALS).forEach(m=>['F','Cl','Br','I','O','S'].forEach(x=>METALS[m].v.forEach(v=>{const nm=makeComp(m,x,v).name;if(!seen.has(nm)){seen.add(nm);const o=document.createElement('option');o.value=nm;dl.appendChild(o);}})));})();
+const ckF=document.getElementById('ckFormula');
+ckF.addEventListener('input',()=>{document.getElementById('ckPrev').innerHTML=ckF.value?'Deine Eingabe: '+fHtml(normFormulaInput(ckF.value)):'';});
+function runCheck(){const fb=document.getElementById('ckFb'),way=document.getElementById('ckWay');way.innerHTML='';
+  const p=parseName(document.getElementById('ckName').value);
+  if(p.err){fb.className='fb show err';fb.innerHTML=p.err;return;}
+  const c=p.c;const r=diagnoseFormula(ckF.value,c);
+  fb.className='fb show '+(r.ok?'ok':'err');
+  fb.innerHTML=r.ok?`<b>Richtig.</b> ${colorName(c)} hat die Formel <b class="split">${fHtml(finalF(c))}</b>.`:(r.step?`<b>Schau noch einmal bei Schritt ${r.step} (${STEPNAMES[r.step-1]}).</b><br>`:'')+r.msg;
+  if(r.ok)markDone('ck-'+c.name,finalF(c));
+  const b=document.createElement('button');b.type='button';b.className='btn ghost small';b.style.marginTop='12px';b.textContent=r.ok?'Lösungsweg ansehen':'Schrittweise lösen';
+  b.onclick=()=>{const t={id:'ck-'+c.name,c,lbl:'+'};if(!FORM_TASKS.find(x=>x.id===t.id))FORM_TASKS.splice(FORM_TASKS.length-1,0,t);openTab(document.getElementById('t-formel'));showForm(FORM_TASKS.find(x=>x.id===t.id));};
+  way.appendChild(b);}
+document.getElementById('ckBtn').onclick=runCheck;
+['ckName','ckFormula'].forEach(i=>document.getElementById(i).addEventListener('keydown',e=>{if(e.key==='Enter')runCheck();}));
+
+/* ---------- 5 PDF ---------- */
+function makePDF(){
+  const fbEl=document.getElementById('pdfFb');
+  if(!window.jspdf){fbEl.className='fb show err';fbEl.textContent='Das PDF-Modul konnte nicht geladen werden. Prüfe die Internetverbindung und lade die Seite neu.';return;}
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
+  const L=18,W=174;let y=20;
+  const C={ink:[31,36,48],m:[181,37,111],x:[35,128,63],e:[31,111,178],mut:[93,98,112],ym:[255,228,92],yx:[127,227,239],red:[179,38,30]};
+  const col=c=>doc.setTextColor(...c);
+  function need(h){if(y+h>282){doc.addPage();y=20;}}
+  function h1(t){doc.setFont('helvetica','bold');doc.setFontSize(18);col(C.ink);doc.text(t,L,y);y+=9;}
+  function h2(t){need(14);y+=3;doc.setFont('helvetica','bold');doc.setFontSize(13);col(C.ink);doc.text(t,L,y);doc.setDrawColor(200,195,185);doc.line(L,y+1.5,L+W,y+1.5);y+=8;}
+  function p(t,opt={}){doc.setFont('helvetica',opt.bold?'bold':'normal');doc.setFontSize(opt.size||10.5);col(opt.color||C.ink);
+    const lines=doc.splitTextToSize(t,opt.w||W-(opt.indent||0));need(lines.length*5);doc.text(lines,L+(opt.indent||0),y);y+=lines.length*5+(opt.after??2);}
+  function segs(arr,x0,size){let x=x0;doc.setFontSize(size||11);arr.forEach(([t,c,b])=>{doc.setFont('helvetica',b?'bold':'normal');col(c||C.ink);doc.text(t,x,y);x+=doc.getTextWidth(t);});return x;}
+  function rich(arr,x0,size){let x=x0;arr.forEach(it=>{if(typeof it==='string'){doc.setFont('helvetica','normal');doc.setFontSize(size);col(C.ink);doc.text(it,x,y);x+=doc.getTextWidth(it);}
+    else if(Array.isArray(it)){doc.setFont('helvetica',it[2]?'bold':'normal');doc.setFontSize(size);col(it[1]);doc.text(it[0],x,y);x+=doc.getTextWidth(it[0]);}
+    else{x=formula(it.f,x+0.8,y,size+0.5)+0.8;}});return x;}
+  function formula(str,x,yy,size,hl){ // hl: array of colors for subscripts
+    let cx=x;let si=0;const parts=str.match(/[A-Za-z()]+|\d+/g)||[];
+    parts.forEach(pt=>{if(/^\d+$/.test(pt)){doc.setFontSize(size*0.65);const w=doc.getTextWidth(pt);
+        if(hl&&hl[si]){doc.setFillColor(...hl[si]);doc.rect(cx-0.3,yy-size*0.22,w+0.6,size*0.3,'F');}
+        col(C.ink);doc.text(pt,cx,yy+size*0.12);cx+=w;si++;}
+      else{doc.setFont('helvetica','bold');doc.setFontSize(size);col(C.ink);doc.text(pt,cx,yy);cx+=doc.getTextWidth(pt);}});
+    return cx;}
+  function arrowLine(x1,y1,x2,y2){doc.setDrawColor(...C.e);doc.setLineWidth(0.5);doc.line(x1,y1,x2,y2);const a=Math.atan2(y2-y1,x2-x1),s=1.8;
+    doc.setFillColor(...C.e);doc.triangle(x2,y2,x2-s*Math.cos(a-0.45),y2-s*Math.sin(a-0.45),x2-s*Math.cos(a+0.45),y2-s*Math.sin(a+0.45),'F');doc.setLineWidth(0.2);}
+  function cross(x,c){ // draws valencies and symbols at current y
+    const yv=y, ys=y+7;doc.setFont('helvetica','bold');doc.setFontSize(11);
+    doc.setFillColor(...C.ym);doc.rect(x-0.5,yv-3.8,5,5,'F');col(C.ink);doc.text(String(c.mv),x+1,yv);
+    doc.setFontSize(14);doc.text(c.M.sym,x,ys);const w1=doc.getTextWidth(c.M.sym);const x2=x+w1+12;
+    doc.setFontSize(11);doc.setFillColor(...C.yx);doc.rect(x2-0.5,yv-3.8,5,5,'F');doc.text(String(c.xv),x2+1,yv);
+    doc.setFontSize(14);doc.text(c.X.sym,x2,ys);
+    arrowLine(x+4.5,yv-1,x2-1,ys+0.5);arrowLine(x2-0.5,yv-1,x+w1+1,ys+0.5);
+    return x2+doc.getTextWidth(c.X.sym);}
+  function example(c,title){need(26);doc.setFont('helvetica','bold');doc.setFontSize(10.5);col(C.mut);doc.text(title,L,y);y+=6;
+    const top=y;cross(L+2,c);
+    doc.setFont('helvetica','normal');doc.setFontSize(9.5);col(C.red);doc.text('Wertigkeiten aufschreiben, Kreuzregel',L+40,top+3);
+    y=top+15;let x=formula(`${c.M.sym}${c.im}${c.X.sym}${c.ix}`,L+2,y,13,[C.yx,C.ym]);
+    const steps=[];if(c.g>1)steps.push([`${c.M.sym}${c.rm}${c.X.sym}${c.rx}`,`beide Indizes durch ${c.g} teilbar: kürzen`]);
+    if(c.rm===1||c.rx===1)steps.push([finalF(c),'Index 1 weglassen']);
+    steps.forEach(([f,note])=>{doc.setFont('helvetica','normal');doc.setFontSize(9.5);col(C.red);doc.text('->  '+note+'  ->',x+3,y);x=x+6+doc.getTextWidth('->  '+note+'  ->');x=formula(f,x,y,13);});
+    y+=9;}
+  // Seite 1
+  doc.setFont('helvetica','normal');doc.setFontSize(9);col(C.mut);doc.text('Chemie · Merkblatt',L,12);
+  const nm=document.getElementById('pdfName').value.trim();if(nm){doc.text(nm,L+W,12,{align:'right'});}
+  h1('Namen und Formeln von Salzen');
+  p('Salze entstehen zum Beispiel, wenn Metalle mit Halogenen, Sauerstoff oder Schwefel reagieren. Hier steht, wie du Namen und Formeln Schritt für Schritt bildest.',{color:C.mut});
+  h2('1  Namen bilden');
+  need(8);segs([['Name des Metalls',C.m,true],['  +  ',C.ink],['Wortstamm des Nichtmetalls',C.x,true],['  +  ',C.ink],['id',C.e,true]],L,11);y+=7;
+  p('Beispiele:',{bold:true,after:1});
+  [['Natrium','chlor','id','Natrium + Chlor'],['Magnesium','brom','id','Magnesium + Brom'],['Natrium','ox','id','Natrium + Sauerstoff'],['Calcium','sulf','id','Calcium + Schwefel']].forEach(e=>{need(6);
+    segs([[e[3]+'   ->   ',C.mut],[e[0],C.m,true],[e[1],C.x,true],[e[2],C.e,true]],L+4,10.5);y+=5.5;});
+  y+=2;p('Endungen:',{bold:true,after:1});
+  need(30);const tb=[['Fluor','-fluorid'],['Chlor','-chlorid'],['Brom','-bromid'],['Iod','-iodid'],['Sauerstoff','-oxid'],['Schwefel','-sulfid'],['Stickstoff','-nitrid']];
+  doc.setFontSize(10);tb.forEach((r,i)=>{const cx=L+4+(i%4)*43,cy=y+Math.floor(i/4)*6;doc.setFont('helvetica','normal');col(C.ink);doc.text(r[0]+':',cx,cy);doc.setFont('helvetica','bold');col(C.e);doc.text(r[1],cx+doc.getTextWidth(r[0]+': ')+0.5,cy);});
+  y+=14;
+  p('Nebengruppen-Metalle wie Kupfer oder Eisen können verschiedene Wertigkeiten haben. Dann steht die Wertigkeit als römische Zahl in Klammern im Namen:',{after:1});
+  need(12);segs([['Kupfer(I)oxid',C.m,true],['  (rotes Kupferoxid, gesprochen: Kupfer-eins-oxid)',C.mut]],L+4,10.5);y+=5.5;
+  segs([['Kupfer(II)oxid',C.m,true],['  (schwarzes Kupferoxid, gesprochen: Kupfer-zwei-oxid)',C.mut]],L+4,10.5);y+=7;
+  h2('2  Wertigkeit aus dem Periodensystem ablesen');
+  p('Hauptgruppe I bis IV: Wertigkeit = Nummer der Hauptgruppe. Beispiel: Magnesium (II. HG): 2',{after:1});
+  p('Hauptgruppe V bis VII: Wertigkeit = 8 minus Nummer der Hauptgruppe. Beispiel: Chlor (VII. HG): 8 - 7 = 1',{after:3});
+  need(16);const hg=[['HG','I','II','III','IV','V','VI','VII'],['Beispiel','Na, K','Mg, Ca','Al','C','N','O, S','Cl, Br'],['Wertigkeit','1','2','3','4','3','2','1']];
+  const cw=W/8;hg.forEach((r,ri)=>{r.forEach((v,ci)=>{const x=L+ci*cw;if(ri===0){doc.setFillColor(248,229,220);doc.rect(x,y-4,cw,6,'F');}doc.setDrawColor(200,195,185);doc.rect(x,y-4,cw,6);doc.setFont('helvetica',ri===0||ci===0?'bold':'normal');doc.setFontSize(9.5);col(C.ink);doc.text(v,x+cw/2,y,{align:'center'});});y+=6;});
+  y+=3;p('Nebengruppen: Die Wertigkeit steht im Namen. Eisen(III)chlorid: Eisen hat die Wertigkeit 3.');
+  h2('Umgekehrt: Name aus der Formel');
+  need(20);rich([{f:'Fe2O3'},': Fe ist Eisen, O ist Sauerstoff. Eisen ist ein Nebengruppen-Metall, also Wertigkeit berechnen:'],L,10.5);y+=6;
+  rich(['Sauerstoff hat die Wertigkeit 2. Drei O-Teilchen ergeben 3 · 2 = 6.'],L+3,10.5);y+=5.5;
+  rich(['Das teilen sich zwei Fe-Teilchen: 6 : 2 = 3.  Der Name ist also ',['Eisen(III)oxid',C.m,true],'.'],L+3,10.5);y+=7;
+  // Seite 2
+  doc.addPage();y=20;
+  h2('3  Formel aufstellen in fünf Schritten');
+  ['1. Elementsymbole aufschreiben, das Metall zuerst.','2. Wertigkeiten über die Symbole schreiben.','3. Kreuzregel: Die Wertigkeit jedes Elements wird über Kreuz zum tiefgestellten Index des anderen.','4. Sind beide Indizes durch dieselbe Zahl teilbar, kürzen. Die Formel zeigt die kleinste Einheit.','5. Ist ein Index 1, lässt man ihn weg.'].forEach(s=>p(s,{indent:3,after:0.5}));
+  y+=3;need(8);rich(['Die tiefgestellte Zahl gehört immer zum Element davor:'],L,10.5);y+=5.5;rich(['In ',{f:'MgCl2'},' kommen auf ein Magnesium-Teilchen zwei Chlor-Teilchen.'],L,10.5);y+=8;
+  example(makeComp('Na','Cl'),'Beispiel: Natriumchlorid');
+  example(makeComp('Mg','Cl'),'Beispiel: Magnesiumchlorid');
+  example(makeComp('Mg','O'),'Beispiel: Magnesiumoxid (mit Kürzen)');
+  example(makeComp('Al','O'),'Beispiel: Aluminiumoxid');
+  example(makeComp('Cu','O',1),'Beispiel: Kupfer(I)oxid (Nebengruppe)');
+  h2('4  Typische Fehler');
+  [['Kleinschreibung: ',{f:'CL'},' statt ',{f:'Cl'},'. Der zweite Buchstabe ist immer klein.'],['Nicht über Kreuz: ',{f:'MgCl2'},' entsteht nur, wenn die 2 vom Magnesium zum Chlor wandert.'],['Nicht gekürzt: ',{f:'Mg2O2'},' muss zu ',{f:'MgO'},' gekürzt werden.'],['Index 1 stehen gelassen: ',{f:'Na1Cl1'},' schreibt man ',{f:'NaCl'},'.'],['Römische Zahl vergessen: Kupferoxid ist nicht eindeutig.']].forEach(a=>{need(6);rich(['-  '].concat(a),L+3,10.5);y+=6;});
+  // Ergebnisse
+  if(document.getElementById('pdfResults').checked){
+    const rows=[];
+    NAME_TASKS.forEach(t=>{if(t.id&&store.done[t.id])rows.push([t.rev?'Name zu '+finalF(t.c):t.c.M.name+' + '+t.c.X.name,t.c.name,finalF(t.c)]);});
+    FORM_TASKS.forEach(t=>{if(t.id&&!t.random&&store.done[t.id])rows.push(['Formel bilden'+(t.lbl&&t.lbl!=='★'&&t.lbl!=='+'?' '+t.lbl+')':''),t.c.name,finalF(t.c)]);});
+    Object.keys(store.done).filter(k=>k.startsWith('rnd-')||k.startsWith('ck-')).forEach(k=>{const nmx=k.replace(/^(rnd|ck)-/,'');const pp=parseName(nmx);if(pp.c&&!rows.find(r=>r[1]===pp.c.name&&r[0].startsWith(k.startsWith('ck')?'Geprüft':'Formel')))rows.push([k.startsWith('ck')?'Geprüft':'Formel (Zusatz)',pp.c.name,finalF(pp.c)]);});
+    doc.addPage();y=20;h2('Meine Ergebnisse');
+    p('Stand: '+new Date().toLocaleDateString('de-DE')+(nm?'  ·  '+nm:''),{color:C.mut,after:4});
+    if(!rows.length)p('Noch keine Aufgaben gelöst.');
+    else{doc.setFont('helvetica','bold');doc.setFontSize(10);col(C.mut);doc.text('Aufgabe',L,y);doc.text('Name',L+60,y);doc.text('Formel',L+135,y);y+=6;
+      rows.forEach(r=>{need(8);doc.setFont('helvetica','normal');doc.setFontSize(10);col(C.ink);doc.text(r[0],L,y);doc.text(r[1],L+60,y);formula(r[2],L+135,y,11);doc.setDrawColor(230,225,215);doc.line(L,y+2.5,L+W,y+2.5);y+=7.5;});}
+    if(store.done.w1){y+=3;p('Wertigkeiten-Aufgabe (Na, B, O, Al, Cl) gelöst: 1, 3, 2, 3, 1.');}
+  }
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8.5);col(C.mut);doc.text(`Seite ${i} von ${n}`,L+W,290,{align:'right'});}
+  try{doc.save('Merkblatt-Namen-und-Formeln.pdf');fbEl.className='fb show ok';fbEl.textContent='Das PDF wurde erstellt. Du findest es in deinen Downloads.';}
+  catch(e){window.open(doc.output('bloburl'),'_blank');}
+}
+document.getElementById('pdfBtn').onclick=makePDF;
+let resetArm=false;
+document.getElementById('resetBtn').onclick=()=>{const fbEl=document.getElementById('pdfFb');
+  if(!resetArm){resetArm=true;fbEl.className='fb show hint';fbEl.textContent='Wirklich alles zurücksetzen? Klicke zur Bestätigung noch einmal.';return;}
+  resetArm=false;store={done:{},answers:{}};save();showName(NAME_TASKS[1]);showForm(FORM_TASKS[1]);fbEl.className='fb show ok';fbEl.textContent='Der Fortschritt wurde zurückgesetzt.';};
+
+window.APP={diagnoseFormula,diagnoseName,makeComp,parseName,finalF,makePDF};
+showName(NAME_TASKS[1]);showForm(FORM_TASKS[1]);
+</script>
+<script data-pplx-inline-edit>
+(function () {
+  if (window === window.top) return;
+
+  const allowedParentOrigins = ["https://www.perplexity.ai","https://perplexity.ai","https://testing.perplexity.ai","https://staging.perplexity.ai","https://*.preview.i.perplexity.ai","http://perplexity.localhost","http://localhost:1420","http://127.0.0.1:1420","http://localhost:3000","http://127.0.0.1:3000","http://localhost:5173","http://127.0.0.1:5173"];
+  const MAX_FONT_BYTES = 500 * 1024;
+  const MAX_TOTAL_FONT_BYTES = 2 * 1024 * 1024;
+  const DEFAULT_LINE_HEIGHT = 16;
+  let scrollForwarding = false;
+  let scrollRaf = 0;
+  let trustedTopOrigin = null;
+
+  // Allow entries like "https://*.preview.i.perplexity.ai" — the wildcard
+  // matches a single DNS label (no dots), so "https://*.foo" cannot stretch
+  // across multiple labels.
+  function matchesAllowedOrigin(origin) {
+    if (!origin) return false;
+    for (const entry of allowedParentOrigins) {
+      if (!entry.includes("*")) {
+        if (entry === origin) return true;
+        continue;
+      }
+      const pattern = new RegExp(
+        "^" +
+          entry.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^.]+") +
+          "$",
+      );
+      if (pattern.test(origin)) return true;
+    }
+    return false;
+  }
+
+  // Trust decision: when the sender is same-origin-visible (event.origin is a
+  // real origin like https://www.perplexity.ai) we trust event.origin directly.
+  // When event.origin is "null" (opaque broker srcdoc), we fall back to the
+  // broker's stamped `parentOrigin` to identify the top window. The fallback
+  // is claim-only — we rely on the browser's native `targetOrigin` enforcement
+  // on the response path (see postToTrustedTop) to ensure replies can't be
+  // delivered to anyone but the actual top window of that claimed origin.
+  function getTrustedParentOrigin(event) {
+    const forwardedParentOrigin =
+      typeof event.data.parentOrigin === "string" ? event.data.parentOrigin : null;
+    const parentOrigin = event.origin === "null" ? forwardedParentOrigin : event.origin;
+    return matchesAllowedOrigin(parentOrigin) ? parentOrigin : null;
+  }
+
+  // All responses go to window.top with targetOrigin = the allowlisted origin.
+  // An attacker that iframes us inside their own null-origin broker can claim
+  // any parentOrigin they like, but the browser will drop the reply whenever
+  // the real top's origin doesn't match — so the screenshot never leaves.
+  function postToTrustedTop(message) {
+    if (!trustedTopOrigin) return;
+    try {
+      window.top.postMessage(message, trustedTopOrigin);
+    } catch (_error) {}
+  }
+
+  const PICK_CAPABILITIES = ["pick"];
+  const PICK_CHAIN_LENGTH = 4;
+  const PICK_MAX_TEXT_CHARS = 120;
+  const PICK_MAX_HTML_CHARS = 300;
+
+  function truncate(value, maxChars) {
+    return value.length > maxChars ? value.slice(0, maxChars - 1) + "…" : value;
+  }
+
+  function isPickableElement(element) {
+    return (
+      element instanceof Element &&
+      element !== document.documentElement &&
+      element !== document.body
+    );
+  }
+
+  function resolvePickTarget(x, y) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    const element = document.elementFromPoint(x, y);
+    return isPickableElement(element) ? element.closest("svg") || element : null;
+  }
+
+  function pickLabel(element) {
+    if (element.id) return element.localName + "#" + element.id;
+    return [element.localName].concat(Array.from(element.classList).slice(0, 2)).join(".");
+  }
+
+  // Only attributes that help find the element in source. data-* values and URL
+  // query strings or fragments can carry tokens.
+  const PICK_ATTRIBUTES = new Set([
+    "id",
+    "class",
+    "name",
+    "type",
+    "role",
+    "alt",
+    "aria-label",
+    "href",
+    "src",
+  ]);
+
+  function pickAttributeValue(attribute) {
+    return attribute.name === "href" || attribute.name === "src"
+      ? attribute.value.split(/[?#]/)[0]
+      : attribute.value;
+  }
+
+  function describePickElement(element) {
+    const chain = [];
+    for (
+      let current = element;
+      isPickableElement(current) && chain.length < PICK_CHAIN_LENGTH;
+      current = current.parentElement
+    ) {
+      chain.unshift(current);
+    }
+    const attributes = Array.from(element.attributes)
+      .filter((attribute) => PICK_ATTRIBUTES.has(attribute.name))
+      .map((attribute) => ` ${attribute.name}="${pickAttributeValue(attribute).replace(/"/g, "&quot;")}"`)
+      .join("");
+    const text = (element.innerText || element.textContent || "").replace(/\s+/g, " ").trim();
+    return {
+      chain: chain.map(pickLabel),
+      html: truncate(`<${element.localName}${attributes}>`, PICK_MAX_HTML_CHARS),
+      text: text ? truncate(text, PICK_MAX_TEXT_CHARS) : undefined,
+    };
+  }
+
+  // Hover asks once per frame, and innerText on a large section forces layout,
+  // so only the rect is re-read while the pointer stays on the same element.
+  // Clicks ask for fresh details since the page may have changed the element.
+  let lastPick = null;
+
+  function describePickTarget(element, fresh) {
+    if (fresh || lastPick?.element !== element) {
+      lastPick = { element, details: describePickElement(element) };
+    }
+    const rect = element.getBoundingClientRect();
+    return {
+      rect: { x: rect.left, y: rect.top, width: rect.width, height: rect.height },
+      ...lastPick.details,
+    };
+  }
+
+  function inlineAll(original, clone) {
+    if (original.nodeType !== 1 || clone.nodeType !== 1) return;
+
+    try {
+      const computedStyle = getComputedStyle(original);
+      // cssText on a computed style is the serialized declaration in modern
+      // Chromium/Safari — a single read beats enumerating ~400 longhand
+      // properties. Firefox returns "" here, so we fall back on empty.
+      const serialized = computedStyle.cssText;
+      if (serialized) {
+        clone.style.cssText = serialized;
+      } else {
+        const parts = new Array(computedStyle.length);
+        for (let index = 0; index < computedStyle.length; index += 1) {
+          const property = computedStyle[index];
+          parts[index] = `${property}:${computedStyle.getPropertyValue(property)};`;
+        }
+        clone.style.cssText = parts.join("");
+      }
+    } catch (_error) {}
+
+    const originalChildren = original.children;
+    const clonedChildren = clone.children;
+    for (
+      let index = 0;
+      index < originalChildren.length && index < clonedChildren.length;
+      index += 1
+    ) {
+      inlineAll(originalChildren[index], clonedChildren[index]);
+    }
+  }
+
+  function extractFontUrl(srcValue) {
+    const matches = [
+      ...srcValue.matchAll(
+        /url\(["']?([^"')]+)["']?\)(?:\s*format\(["']?([^"')]+)["']?\))?/gi,
+      ),
+    ];
+    if (matches.length === 0) return null;
+    const woff2 = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff2"));
+    if (woff2) return woff2[1];
+    const woff = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff"));
+    if (woff) return woff[1];
+    return matches[0][1];
+  }
+
+  // Cache resolved font URL -> data URI across captures. Fonts on a page
+  // essentially never change, and a batch run emits multiple captures back to
+  // back — without this we'd refetch + re-base64 every time.
+  const fontDataUriCache = new Map();
+  const SRC_DECLARATION_RE = /src\s*:\s*[^;}]+/i;
+
+  async function fetchAsDataUri(url) {
+    if (fontDataUriCache.has(url)) return fontDataUriCache.get(url);
+    let dataUri = null;
+    try {
+      const response = await fetch(url, { mode: "cors", credentials: "omit" });
+      if (response.ok) {
+        const blob = await response.blob();
+        if (blob.size <= MAX_FONT_BYTES) {
+          dataUri = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () =>
+              resolve(typeof reader.result === "string" ? reader.result : null);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(blob);
+          });
+        }
+      }
+    } catch (_error) {
+      dataUri = null;
+    }
+    fontDataUriCache.set(url, dataUri);
+    return dataUri;
+  }
+
+  function collectFontFaceRuleTexts() {
+    const rules = [];
+    for (const sheet of document.styleSheets) {
+      let cssRules;
+      try {
+        cssRules = sheet.cssRules;
+      } catch (_error) {
+        continue;
+      }
+      if (!cssRules) continue;
+      for (const rule of cssRules) {
+        const cssText = rule.cssText || "";
+        if (cssText.startsWith("@font-face")) rules.push(cssText);
+      }
+    }
+    return rules;
+  }
+
+  async function buildInlinedFontCss() {
+    const ruleTexts = collectFontFaceRuleTexts();
+    if (ruleTexts.length === 0) return null;
+
+    const resolved = ruleTexts.map((cssText) => {
+      if (!SRC_DECLARATION_RE.test(cssText)) return null;
+      const srcMatch = cssText.match(/src\s*:\s*([^;}]+)[;}]/i);
+      if (!srcMatch) return null;
+      const url = extractFontUrl(srcMatch[1]);
+      if (!url) return null;
+      try {
+        return { cssText, url: new URL(url, document.baseURI).href };
+      } catch (_error) {
+        return null;
+      }
+    });
+
+    const dataUris = await Promise.all(
+      resolved.map((entry) => (entry ? fetchAsDataUri(entry.url) : Promise.resolve(null))),
+    );
+
+    const inlined = [];
+    let totalBytes = 0;
+    for (let index = 0; index < resolved.length; index += 1) {
+      const entry = resolved[index];
+      const dataUri = dataUris[index];
+      if (!entry || !dataUri) continue;
+      const approxBytes = dataUri.length * 0.75;
+      if (totalBytes + approxBytes > MAX_TOTAL_FONT_BYTES) break;
+      totalBytes += approxBytes;
+      inlined.push(entry.cssText.replace(SRC_DECLARATION_RE, `src: url("${dataUri}")`));
+    }
+    return inlined.length > 0 ? inlined.join("\n") : null;
+  }
+
+  function stripExternal(clone) {
+    const images = clone.querySelectorAll("img");
+    for (let index = 0; index < images.length; index += 1) {
+      const src = images[index].getAttribute("src");
+      if (src && !src.startsWith("data:")) images[index].removeAttribute("src");
+    }
+
+    const elements = clone.querySelectorAll("*");
+    for (let index = 0; index < elements.length; index += 1) {
+      const style = elements[index].style.cssText;
+      if (style && style.includes("url(")) {
+        elements[index].style.cssText = style.replace(
+          /url\(["']?(?!data:)[^)"']*["']?\)/gi,
+          "none",
+        );
+      }
+    }
+  }
+
+  function emitScroll() {
+    scrollRaf = 0;
+    if (!scrollForwarding) return;
+    postToTrustedTop({
+      type: "INLINE_EDIT_SCROLL",
+      scrollX: window.scrollX,
+      scrollY: window.scrollY,
+      capabilities: PICK_CAPABILITIES,
+    });
+  }
+
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (!scrollForwarding || scrollRaf) return;
+      scrollRaf = requestAnimationFrame(emitScroll);
+    },
+    { passive: true, capture: true },
+  );
+
+  async function handleCaptureRequest(event) {
+    const requestId = event.data.requestId;
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    function postResult(dataUrl) {
+      postToTrustedTop({
+        type: "INLINE_EDIT_SCREENSHOT_RESULT",
+        requestId,
+        dataUrl,
+        scrollX,
+        scrollY,
+      });
+    }
+
+    try {
+      // Wait for any pending web fonts to resolve so both inline metrics and
+      // the @font-face inlining below see the same loaded faces.
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await document.fonts.ready;
+        } catch (_error) {}
+      }
+
+      const clone = document.documentElement.cloneNode(true);
+      inlineAll(document.documentElement, clone);
+
+      const removedNodes = clone.querySelectorAll("script,link[rel=\"stylesheet\"],style");
+      for (let index = 0; index < removedNodes.length; index += 1) {
+        removedNodes[index].remove();
+      }
+
+      stripExternal(clone);
+
+      // Re-embed web fonts as data-URI @font-face rules so the SVG rasterizer
+      // can resolve them — external font URLs aren't fetched during
+      // foreignObject rendering, which would otherwise force a fallback face
+      // and change text metrics.
+      const inlinedFontCss = await buildInlinedFontCss();
+      if (inlinedFontCss) {
+        const styleEl = document.createElement("style");
+        styleEl.textContent = inlinedFontCss;
+        const head = clone.querySelector("head");
+        if (head) head.appendChild(styleEl);
+        else clone.insertBefore(styleEl, clone.firstChild);
+      }
+
+      const html = new XMLSerializer().serializeToString(clone);
+      const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+        '<foreignObject width="100%" height="100%">' +
+        `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${width}px;height:${height}px;overflow:hidden">` +
+        `<div style="position:relative;left:-${scrollX}px;top:-${scrollY}px">` +
+        html +
+        "</div></div></foreignObject></svg>";
+      const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      const image = new Image();
+      image.onload = function () {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext("2d").drawImage(image, 0, 0);
+        postResult(canvas.toDataURL("image/png"));
+      };
+      image.onerror = function () {
+        postResult(null);
+      };
+      image.src = svgUrl;
+    } catch (_error) {
+      postResult(null);
+    }
+  }
+
+  window.addEventListener("message", function (event) {
+    if (!event.data) return;
+    // Only accept messages from the direct parent frame. Blocks sibling /
+    // unrelated-window postMessage senders that could otherwise reach us.
+    if (event.source !== window.parent) return;
+
+    const trustedParentOrigin = getTrustedParentOrigin(event);
+    if (!trustedParentOrigin) return;
+    trustedTopOrigin = trustedParentOrigin;
+
+    if (event.data.type === "INLINE_EDIT_PICK") {
+      const element = resolvePickTarget(event.data.x, event.data.y);
+      postToTrustedTop({
+        type: "INLINE_EDIT_PICK_RESULT",
+        seq: event.data.seq,
+        target: element ? describePickTarget(element, event.data.fresh === true) : null,
+      });
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_START") {
+      scrollForwarding = true;
+      emitScroll();
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_STOP") {
+      scrollForwarding = false;
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+      scrollRaf = 0;
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_BY") {
+      const { deltaX, deltaY, deltaMode } = event.data;
+      if (!scrollForwarding || !Number.isFinite(deltaX) || !Number.isFinite(deltaY)) return;
+      if (deltaMode !== 0 && deltaMode !== 1 && deltaMode !== 2) return;
+      const lineHeight =
+        parseFloat(getComputedStyle(document.documentElement).lineHeight) || DEFAULT_LINE_HEIGHT;
+      const scaleX = deltaMode === 1 ? lineHeight : deltaMode === 2 ? window.innerWidth : 1;
+      const scaleY = deltaMode === 1 ? lineHeight : deltaMode === 2 ? window.innerHeight : 1;
+      // The selection overlay receives the wheel event instead of this iframe.
+      // Instant scrolling preserves trackpad deltas even on smooth-scroll sites.
+      window.scrollBy({ left: deltaX * scaleX, top: deltaY * scaleY, behavior: "instant" });
+      emitScroll();
+      return;
+    }
+
+    if (event.data.type !== "INLINE_EDIT_CAPTURE_REQUEST") return;
+
+    handleCaptureRequest(event);
+  });
+})();
+
+
+</script></body>
+</html>
