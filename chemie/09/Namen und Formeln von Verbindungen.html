@@ -137,6 +137,14 @@ footer{max-width:1180px;margin:0 auto;padding:0 20px 32px;font-size:13px;color:v
  .tasklist{flex-direction:row;flex-wrap:wrap}.tasklist .grp{width:100%}
  .tasklist li:not(.grp){flex:0 0 auto}.task-btn{width:auto;padding:6px 10px;border-color:var(--line);background:#fff}
  .task-btn .done{margin-left:4px}}
+
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;max-width:660px}
+.opt{min-height:58px;border:1.5px solid rgba(31,36,48,.25);border-radius:var(--r-md);background:#fff;font-size:22px;font-weight:600;cursor:pointer}
+.opt:hover:not(:disabled){background:#f3eee2}.opt.is-ok{border-color:var(--ok);background:var(--ok-bg)}.opt.is-err{border-color:var(--err);background:var(--err-bg)}.opt:disabled{cursor:not-allowed}
+.radios{display:flex;flex-direction:column;gap:6px;margin:12px 0;max-width:560px}
+.radios label{display:flex;gap:10px;align-items:center;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff;cursor:pointer}
+.radios input{width:18px;height:18px}
+.shown{font-size:30px;font-weight:600;margin:6px 0 10px}
 </style>
 </head>
 <body>
@@ -170,7 +178,8 @@ footer{max-width:1180px;margin:0 auto;padding:0 20px 32px;font-size:13px;color:v
       <div class="card">
         <h2>Namen für Salze bilden</h2>
         <div class="rule"><span class="cm">Name des Metalls</span> + <span class="cx">Name des Nichtmetalls (Wortstamm)</span> + <span class="ce">id</span><br>
-          Beispiel: Natrium und Chlor bilden <span class="cm">Natrium</span><span class="cx">chlor</span><span class="ce">id</span>. Bei Sauerstoff heißt die Endung <span class="ce">-oxid</span>, bei Schwefel <span class="ce">-sulfid</span>.</div>
+          Beispiel: Natrium und Chlor bilden <span class="cm">Natrium</span><span class="cx">chlor</span><span class="ce">id</span>. Bei Sauerstoff heißt die Endung <span class="ce">-oxid</span>, bei Schwefel <span class="ce">-sulfid</span>.<br>
+          <b>Nebengruppen-Metalle</b> (z. B. Kupfer, Eisen) können verschiedene Wertigkeiten haben. Darum steht ihre Wertigkeit als <b>eingeklammerte römische Zahl</b> hinter dem Metallnamen: Kupfer(II)oxid. Ohne diese Zahl wäre nicht klar, welcher Stoff gemeint ist.</div>
         <div id="nameWork"></div>
       </div>
     </div>
@@ -181,9 +190,10 @@ footer{max-width:1180px;margin:0 auto;padding:0 20px 32px;font-size:13px;color:v
 <section class="panel" id="p-wert" role="tabpanel" aria-labelledby="t-wert">
   <div class="card">
     <h2>Wertigkeit aus dem Periodensystem ablesen</h2>
+    <p class="lead">Die Wertigkeit ist eine Zahl, die zu jedem Element gehört und die du im Periodensystem ablesen kannst. Sie legt fest, in welchem Zahlenverhältnis sich die Teilchen zweier Elemente zu einer Verbindung zusammenfügen. Magnesium hat die Wertigkeit 2, Chlor die Wertigkeit 1. Deshalb kommen in Magnesiumchlorid auf ein Magnesium-Teilchen zwei Chlor-Teilchen.</p>
     <div class="rule"><b>Hauptgruppe I bis IV:</b> Wertigkeit = Nummer der Hauptgruppe (z. B. Magnesium, II. HG: 2).<br>
       <b>Hauptgruppe V bis VII:</b> Wertigkeit = 8 minus Nummer der Hauptgruppe (z. B. Chlor, VII. HG: 8 − 7 = 1).<br>
-      <b>Nebengruppen-Metalle</b> (z. B. Kupfer, Eisen) haben verschiedene Wertigkeiten. Sie steht als römische Zahl im Namen: Kupfer(II)oxid.</div>
+      <b>Nebengruppen-Metalle</b> (z. B. Kupfer, Eisen) haben keine feste Wertigkeit. Sie steht als römische Zahl im Namen: Kupfer(II)oxid. Mehr dazu weiter unten.</div>
     <div class="two">
       <div>
         <h3>Klicke auf ein Element</h3>
@@ -199,6 +209,22 @@ footer{max-width:1180px;margin:0 auto;padding:0 20px 32px;font-size:13px;color:v
       </div>
     </div>
   </div>
+  <div class="card">
+    <h2>Nebengruppen-Metalle: Die römische Zahl</h2>
+    <p class="lead">Bei Metallen der Nebengruppen ergibt sich die Wertigkeit nicht aus der Nebengruppennummer, sondern aus dem Namen der Verbindung. Diese Metalle können nämlich verschiedene Wertigkeiten haben. Kupfer und Sauerstoff bilden zum Beispiel zwei verschiedene Stoffe: rotes Kupfer(I)oxid und schwarzes Kupfer(II)oxid. Damit man sie unterscheiden kann, steht die <b>Wertigkeit des Metalls als römische Zahl in Klammern</b> im Namen.</p>
+    <table class="vt">
+      <tr><th>Name</th><th>Wertigkeit des Metalls</th><th>Formel</th></tr>
+      <tr><td>Kupfer(I)oxid</td><td>1</td><td>Cu<sub>2</sub>O</td></tr>
+      <tr><td>Kupfer(II)oxid</td><td>2</td><td>CuO</td></tr>
+      <tr><td>Eisen(II)chlorid</td><td>2</td><td>FeCl<sub>2</sub></td></tr>
+      <tr><td>Eisen(III)chlorid</td><td>3</td><td>FeCl<sub>3</sub></td></tr>
+    </table>
+    <div class="two" style="margin-top:16px">
+      <div class="rule" style="margin:0"><b>Vom Namen zur Formel</b><br>Beispiel Eisen(III)oxid:<br>1. Wertigkeit von Eisen aus dem Namen: 3.<br>2. Wertigkeit von Sauerstoff (VI. Hauptgruppe): 8 − 6 = 2.<br>3. Kreuzregel: Fe<sub>2</sub>O<sub>3</sub>.</div>
+      <div class="rule" style="margin:0"><b>Von der Formel zum Namen</b><br>Beispiel Fe<sub>2</sub>O<sub>3</sub>:<br>1. Sauerstoff hat die Wertigkeit 2, in der Formel stehen 3 O: 3 · 2 = 6.<br>2. Diese 6 gehören zu 2 Fe: 6 : 2 = 3.<br>3. Eisen hat hier die Wertigkeit 3: Eisen(III)oxid.</div>
+    </div>
+    <p class="muted" style="margin-top:12px">Üben kannst du das im Bereich 1 unter „Zusatz: Nebengruppen“ und „Zusatz: Name aus der Formel“.</p>
+  </div>
 </section>
 
 <!-- 3 FORMEL -->
@@ -213,17 +239,14 @@ footer{max-width:1180px;margin:0 auto;padding:0 20px 32px;font-size:13px;color:v
 <!-- 4 PRÜFEN -->
 <section class="panel" id="p-pruef" role="tabpanel" aria-labelledby="t-pruef">
   <div class="card">
-    <h2>Ist meine Formel richtig?</h2>
-    <p class="lead">Gib den Namen der Verbindung und deine Formel ein. Die App sagt dir, ob sie stimmt, und wenn nicht, an welchem Schritt du nachbessern solltest. Zahlen einfach normal tippen: MgCl2 wird zu MgCl<sub>2</sub>.</p>
-    <div class="row" style="align-items:flex-end">
-      <div class="field"><label for="ckName">Name der Verbindung</label><input class="txt wide" id="ckName" list="nameSuggest" placeholder="z. B. Aluminiumoxid" autocomplete="off"></div>
-      <div class="field"><label for="ckFormula">Deine Formel</label><input class="txt" id="ckFormula" placeholder="z. B. Al2O3" autocomplete="off" style="width:180px"></div>
-      <button class="btn" id="ckBtn" type="button">Formel prüfen</button>
+    <h2>Ist die Formel richtig?</h2>
+    <p class="lead">Hier prüfst du fertige Formeln. Du musst nichts eintippen, sondern wählst aus. Bei einer falschen Antwort zeigt dir die App, bei welchem der fünf Schritte aus Bereich 3 du nachbessern kannst.</p>
+    <div class="row" role="group" aria-label="Übungsart">
+      <button class="btn small" id="pkModeA" type="button" aria-pressed="true">Richtige Formel auswählen</button>
+      <button class="btn small ghost" id="pkModeB" type="button" aria-pressed="false">Fehler finden</button>
     </div>
-    <datalist id="nameSuggest"></datalist>
-    <div class="preview" id="ckPrev" aria-live="polite"></div>
-    <div class="fb" id="ckFb" aria-live="polite"></div>
-    <div id="ckWay"></div>
+    <div id="pkWork" style="margin-top:18px"></div>
+    <div class="progress" id="pkProg"></div>
   </div>
 </section>
 
@@ -410,12 +433,21 @@ function showName(t){
   } else {
     prompt=`<p class="prompt"><span class="cm">${c.M.name}</span>${c.M.ng?` <span class="muted">(Wertigkeit ${ROM[c.mv]})</span>`:''}<span class="plus">+</span><span class="cx">${c.X.name}</span><span class="plus">→</span>?</p>`;
   }
-  w.innerHTML=`${prompt}
+  let helper='';
+  if(t.rev&&c.M.ng) helper=`<div class="rule"><b>Erst die Wertigkeit des Metalls berechnen.</b> ${c.M.name} ist ein Nebengruppen-Metall. Seine Wertigkeit kannst du nicht im Periodensystem ablesen, du musst sie aus der Formel berechnen: Wertigkeit von ${c.X.name} (${c.xv}) mal Anzahl der ${c.X.sym}-Teilchen, geteilt durch die Anzahl der ${c.M.sym}-Teilchen.
+     <div class="row" style="margin-top:8px"><label for="nVal">Wertigkeit von ${c.M.name}:</label><input class="txt num" id="nVal" inputmode="numeric" maxlength="1"><button class="btn small" id="nValChk" type="button">Prüfen</button></div><div class="fb" id="nValFb" aria-live="polite"></div></div>`;
+  else if(t.rev) helper=`<p class="muted">${c.M.name} steht in der ${ROM[c.M.hg]}. Hauptgruppe. Die Wertigkeit ist immer gleich, im Namen steht deshalb keine römische Zahl.</p>`;
+  w.innerHTML=`${prompt}${helper}
    <div class="row"><label class="sr" for="nIn">Name des Salzes</label><input class="txt wide" id="nIn" autocomplete="off" placeholder="Name des Salzes"><button class="btn" id="nChk" type="button">Prüfen</button><button class="btn ghost" id="nTip" type="button">Tipp</button></div>
    <div class="fb" id="nFb" aria-live="polite"></div>
    <div class="row" style="margin-top:14px"><button class="btn ghost small" id="nNext" type="button">Nächste Aufgabe</button><button class="reveal" id="nSol" type="button">Lösung zeigen</button></div>`;
   const inp=w.querySelector('#nIn'),fb=w.querySelector('#nFb');let tip=0;
   if(store.answers[t.id])inp.value=store.answers[t.id];
+  const vb=w.querySelector('#nValChk');
+  if(vb){const vi=w.querySelector('#nVal'),vf=w.querySelector('#nValFb');
+    const vgo=()=>{const ok=+vi.value===c.mv&&vi.value!=='';vi.className='txt num '+(ok?'is-ok':'is-err');vf.className='fb show '+(ok?'ok':'err');
+      vf.innerHTML=ok?`Richtig: ${c.rx} · ${c.xv} = ${c.rx*c.xv}, geteilt durch ${c.rm} ergibt ${c.mv}. Schreibe sie als römische Zahl (${ROM[c.mv]}) in Klammern hinter den Metallnamen.`:`In der Formel stehen ${c.rx} ${c.X.sym}-Teilchen mit je der Wertigkeit ${c.xv}. Berechne das Produkt und teile es durch die Anzahl der ${c.M.sym}-Teilchen (${c.rm}).`;};
+    vb.onclick=vgo;vi.addEventListener('keydown',e=>{if(e.key==='Enter')vgo();});}
   const check=()=>{const r=diagnoseName(inp.value,c);fb.className='fb show '+(r.ok?'ok':'err');inp.className='txt wide '+(r.ok?'is-ok':'is-err');
     if(r.ok){fb.innerHTML=`<b>Richtig:</b> <span class="split">${colorName(c)}</span>`+(r.msg?`<br>${r.msg}`:'')+(t.rev?'':`<br><span class="muted">Die Formel dazu bildest du im Bereich 3.</span>`);markDone(t.id,c.name);renderList(document.getElementById('nameList'),NAME_TASKS,t,showName,nameTitle);prog(document.getElementById('nameProg'),NAME_TASKS);}
     else fb.innerHTML=r.msg;};
@@ -483,7 +515,7 @@ function showForm(t){
     if(step===0){body=`<div class="step-box"><h3>Schritt 1: Elementsymbole aufschreiben</h3><p>Aus welchen Elementen besteht ${c.name}? Schreibe ihre Symbole auf, das Metall zuerst.</p>
       <div class="formula-stage"><div class="elem-col"><label class="nm" for="s1">${c.M.name}</label><input class="txt sym" id="s1" maxlength="2" autocomplete="off"></div>
       <div class="elem-col"><label class="nm" for="s2">${c.X.name}</label><input class="txt sym" id="s2" maxlength="2" autocomplete="off"></div></div></div>`;}
-    if(step===1){body=`<div class="step-box"><h3>Schritt 2: Wertigkeiten darüber schreiben</h3><p>Lies die Wertigkeit ab und schreibe sie über das Symbol.${c.M.ng?' Bei Nebengruppen-Metallen steht sie als römische Zahl im Namen.':''}</p>
+    if(step===1){body=`<div class="step-box"><h3>Schritt 2: Wertigkeiten darüber schreiben</h3><p>Lies die Wertigkeit ab und schreibe sie über das Symbol.${c.M.ng?` ${c.M.name} ist ein Nebengruppen-Metall und hat keine feste Wertigkeit. Sie steht als römische Zahl in Klammern im Namen.`:''}</p>
       <div class="formula-stage"><div class="elem-col"><label class="sr" for="w1">Wertigkeit ${c.M.name}</label><input class="txt num m" id="w1" inputmode="numeric" maxlength="1"><span class="big-sym">${c.M.sym}</span></div>
       <div class="elem-col"><label class="sr" for="w2">Wertigkeit ${c.X.name}</label><input class="txt num x" id="w2" inputmode="numeric" maxlength="1"><span class="big-sym">${c.X.sym}</span></div></div></div>`;}
     if(step===2){body=`<div class="step-box"><h3>Schritt 3: Kreuzregel anwenden</h3><p>Die Wertigkeit jedes Elements wird über Kreuz zum <b>tiefgestellten Index</b> des anderen Elements. Schreibe auch die 1 hin, falls sie vorkommt.</p>
@@ -573,22 +605,48 @@ function parseName(input){
     return {err:'Die Endung ist unbekannt. Möglich sind: -fluorid, -chlorid, -bromid, -iodid, -oxid, -sulfid, -nitrid.'};}
   return {c:makeComp(mk,xk,mv)};
 }
-(function(){const dl=document.getElementById('nameSuggest');const seen=new Set();
-  Object.keys(METALS).forEach(m=>['F','Cl','Br','I','O','S'].forEach(x=>METALS[m].v.forEach(v=>{const nm=makeComp(m,x,v).name;if(!seen.has(nm)){seen.add(nm);const o=document.createElement('option');o.value=nm;dl.appendChild(o);}})));})();
-const ckF=document.getElementById('ckFormula');
-ckF.addEventListener('input',()=>{document.getElementById('ckPrev').innerHTML=ckF.value?'Deine Eingabe: '+fHtml(normFormulaInput(ckF.value)):'';});
-function runCheck(){const fb=document.getElementById('ckFb'),way=document.getElementById('ckWay');way.innerHTML='';
-  const p=parseName(document.getElementById('ckName').value);
-  if(p.err){fb.className='fb show err';fb.innerHTML=p.err;return;}
-  const c=p.c;const r=diagnoseFormula(ckF.value,c);
-  fb.className='fb show '+(r.ok?'ok':'err');
-  fb.innerHTML=r.ok?`<b>Richtig.</b> ${colorName(c)} hat die Formel <b class="split">${fHtml(finalF(c))}</b>.`:(r.step?`<b>Schau noch einmal bei Schritt ${r.step} (${STEPNAMES[r.step-1]}).</b><br>`:'')+r.msg;
-  if(r.ok)markDone('ck-'+c.name,finalF(c));
-  const b=document.createElement('button');b.type='button';b.className='btn ghost small';b.style.marginTop='12px';b.textContent=r.ok?'Lösungsweg ansehen':'Schrittweise lösen';
-  b.onclick=()=>{const t={id:'ck-'+c.name,c,lbl:'+'};if(!FORM_TASKS.find(x=>x.id===t.id))FORM_TASKS.splice(FORM_TASKS.length-1,0,t);openTab(document.getElementById('t-formel'));showForm(FORM_TASKS.find(x=>x.id===t.id));};
-  way.appendChild(b);}
-document.getElementById('ckBtn').onclick=runCheck;
-['ckName','ckFormula'].forEach(i=>document.getElementById(i).addEventListener('keydown',e=>{if(e.key==='Enter')runCheck();}));
+const PK={mode:'A',n:0,ok:0};
+function pkShuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function pkVariants(c){const M=c.M.sym,X=c.X.sym,out=[];const fin=finalF(c);
+  const add=f=>{if(f&&f!==fin&&!out.includes(f))out.push(f);};
+  add(fStr(M,c.mv,X,c.xv));add(fStr(M,c.rm,X,c.rx,true));add(fStr(M,c.im,X,c.ix));add(fStr(M,c.rx,X,c.rm));
+  add(fStr(X,c.rx,M,c.rm));add(fStr(M,c.rm+1,X,c.rx));add(fStr(M,c.rm,X,c.rx+1));return out;}
+function pkSolution(c){return `Wertigkeiten: ${c.M.sym} = ${c.mv}, ${c.X.sym} = ${c.xv}. Kreuzregel: ${c.M.sym}<sub>${c.im}</sub>${c.X.sym}<sub>${c.ix}</sub>`+
+  (c.g>1?`, gekürzt: ${c.M.sym}<sub>${c.rm}</sub>${c.X.sym}<sub>${c.rx}</sub>`:'')+((c.rm===1||c.rx===1)?`, Index 1 weglassen: ${fHtml(finalF(c))}`:'')+'.';}
+function pkProgress(){document.getElementById('pkProg').textContent=PK.n?`Bearbeitet: ${PK.n}, davon beim ersten Versuch richtig: ${PK.ok}`:'';}
+function pkRender(){const w=document.getElementById('pkWork');
+  [['A','pkModeA'],['B','pkModeB']].forEach(([m,id])=>{const b=document.getElementById(id);b.setAttribute('aria-pressed',PK.mode===m);b.classList.toggle('ghost',PK.mode!==m);});
+  const c=randomComp();PK.mode==='A'?pkA(w,c):pkB(w,c);pkProgress();}
+function pkA(w,c){const fin=finalF(c);const opts=pkShuffle([fin].concat(pkShuffle(pkVariants(c)).slice(0,3)));
+  w.innerHTML=`<p class="prompt">Welche Formel gehört zu <span class="split">${colorName(c)}</span>?</p><div class="opts">${opts.map(o=>`<button type="button" class="opt" data-f="${esc(o)}">${fHtml(o)}</button>`).join('')}</div><div class="fb" aria-live="polite"></div><div class="row" style="margin-top:14px"><button class="btn ghost small" id="pkNext" type="button">Nächste Aufgabe</button></div>`;
+  let solved=false,tried=false;const fb=w.querySelector('.fb');
+  w.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(solved)return;const f=b.dataset.f;
+    if(f===fin){solved=true;b.classList.add('is-ok');w.querySelectorAll('.opt').forEach(x=>x.disabled=true);PK.n++;if(!tried)PK.ok++;pkProgress();
+      fb.className='fb show ok';fb.innerHTML=`<b>Richtig.</b> ${pkSolution(c)}`;}
+    else{tried=true;b.classList.add('is-err');b.disabled=true;const r=diagnoseFormula(f,c);
+      fb.className='fb show err';fb.innerHTML='<b>Nicht ganz.</b> '+(r.step?`Der Fehler liegt bei Schritt ${r.step} (${STEPNAMES[r.step-1]}).<br>`:'')+r.msg;}});
+  w.querySelector('#pkNext').onclick=pkRender;}
+function pkB(w,c){const fin=finalF(c);const good=Math.random()<0.3;const vs=pkVariants(c);const shown=good||!vs.length?fin:pkShuffle(vs)[0];
+  const d=shown===fin?{ok:true}:diagnoseFormula(shown,c);const key=d.ok?0:d.step;
+  const labels=['Die Formel stimmt.','Fehler bei Schritt 1: Symbole und Reihenfolge','Fehler bei Schritt 2: Wertigkeiten und Anzahl der Teilchen','Fehler bei Schritt 3: Kreuzregel','Fehler bei Schritt 4: Kürzen','Fehler bei Schritt 5: Index 1 weglassen'];
+  w.innerHTML=`<p class="prompt">Ein Mitschüler hat zu <span class="split">${colorName(c)}</span> diese Formel aufgeschrieben:</p><div class="shown">${fHtml(shown)}</div>
+   <fieldset style="border:none;padding:0;margin:0"><legend class="muted" style="font-size:14px">Was trifft zu?</legend><div class="radios">${labels.map((l,i)=>`<label><input type="radio" name="pkR" value="${i}">${l}</label>`).join('')}</div></fieldset>
+   <div class="row"><button class="btn" id="pkChk" type="button">Prüfen</button><button class="btn ghost" id="pkTip" type="button">Tipp</button><button class="reveal" id="pkSol" type="button">Lösung zeigen</button></div>
+   <div class="fb" aria-live="polite"></div><div class="row" style="margin-top:14px"><button class="btn ghost small" id="pkNext" type="button">Nächste Aufgabe</button></div>`;
+  const fb=w.querySelector('.fb');let tried=false,solved=false;
+  w.querySelector('#pkChk').onclick=()=>{if(solved)return;const r=w.querySelector('input[name=pkR]:checked');if(!r){fb.className='fb show hint';fb.textContent='Wähle zuerst eine Antwort aus.';return;}
+    const v=+r.value;
+    if(v===key){solved=true;PK.n++;if(!tried)PK.ok++;pkProgress();fb.className='fb show ok';
+      fb.innerHTML=d.ok?`<b>Richtig.</b> Die Formel ${fHtml(fin)} stimmt. ${pkSolution(c)}`:`<b>Richtig erkannt.</b> ${d.msg}<br>Die richtige Formel lautet <b>${fHtml(fin)}</b>.`;}
+    else{tried=true;fb.className='fb show err';
+      fb.innerHTML=v===0?'Die Formel stimmt nicht. Rechne selbst nach: Wertigkeiten bestimmen, über Kreuz eintragen, kürzen, Index 1 weglassen.':
+        key===0?`Die Formel ist richtig. Rechne zur Kontrolle nach: ${pkSolution(c)}`:'Die Formel ist falsch, aber der Fehler liegt an einer anderen Stelle. Gehe die fünf Schritte nacheinander durch.';}};
+  w.querySelector('#pkTip').onclick=()=>{fb.className='fb show hint';fb.innerHTML=`Rechne die Formel selbst aus: ${c.M.name}${c.M.ng?' ('+ROM[c.mv]+')':''} hat die Wertigkeit ${c.mv}, ${c.X.name} hat die Wertigkeit ${c.xv}. Vergleiche dein Ergebnis mit der Formel oben.`;};
+  w.querySelector('#pkSol').onclick=()=>{fb.className='fb show hint';fb.innerHTML=(d.ok?'Die Formel stimmt. ':`Fehler bei Schritt ${d.step} (${STEPNAMES[d.step-1]}). ${d.msg}<br>`)+`Richtig: <b>${fHtml(fin)}</b>. ${pkSolution(c)}`;};
+  w.querySelector('#pkNext').onclick=pkRender;}
+document.getElementById('pkModeA').onclick=()=>{PK.mode='A';pkRender();};
+document.getElementById('pkModeB').onclick=()=>{PK.mode='B';pkRender();};
+pkRender();
 
 /* ---------- 5 PDF ---------- */
 function makePDF(){
@@ -650,11 +708,12 @@ function makePDF(){
   need(12);segs([['Kupfer(I)oxid',C.m,true],['  (rotes Kupferoxid, gesprochen: Kupfer-eins-oxid)',C.mut]],L+4,10.5);y+=5.5;
   segs([['Kupfer(II)oxid',C.m,true],['  (schwarzes Kupferoxid, gesprochen: Kupfer-zwei-oxid)',C.mut]],L+4,10.5);y+=7;
   h2('2  Wertigkeit aus dem Periodensystem ablesen');
+  p('Die Wertigkeit ist eine Zahl, die zu jedem Element gehört und die man im Periodensystem ablesen kann. Sie legt fest, in welchem Zahlenverhältnis sich die Teilchen zweier Elemente zu einer Verbindung zusammenfügen.',{after:3});
   p('Hauptgruppe I bis IV: Wertigkeit = Nummer der Hauptgruppe. Beispiel: Magnesium (II. HG): 2',{after:1});
   p('Hauptgruppe V bis VII: Wertigkeit = 8 minus Nummer der Hauptgruppe. Beispiel: Chlor (VII. HG): 8 - 7 = 1',{after:3});
   need(16);const hg=[['HG','I','II','III','IV','V','VI','VII'],['Beispiel','Na, K','Mg, Ca','Al','C','N','O, S','Cl, Br'],['Wertigkeit','1','2','3','4','3','2','1']];
   const cw=W/8;hg.forEach((r,ri)=>{r.forEach((v,ci)=>{const x=L+ci*cw;if(ri===0){doc.setFillColor(248,229,220);doc.rect(x,y-4,cw,6,'F');}doc.setDrawColor(200,195,185);doc.rect(x,y-4,cw,6);doc.setFont('helvetica',ri===0||ci===0?'bold':'normal');doc.setFontSize(9.5);col(C.ink);doc.text(v,x+cw/2,y,{align:'center'});});y+=6;});
-  y+=3;p('Nebengruppen: Die Wertigkeit steht im Namen. Eisen(III)chlorid: Eisen hat die Wertigkeit 3.');
+  y+=3;p('Nebengruppen-Metalle können verschiedene Wertigkeiten haben. Die Wertigkeit steht als eingeklammerte römische Zahl im Namen. Eisen(III)chlorid: Eisen hat die Wertigkeit 3, also FeCl3.');
   h2('Umgekehrt: Name aus der Formel');
   need(20);rich([{f:'Fe2O3'},': Fe ist Eisen, O ist Sauerstoff. Eisen ist ein Nebengruppen-Metall, also Wertigkeit berechnen:'],L,10.5);y+=6;
   rich(['Sauerstoff hat die Wertigkeit 2. Drei O-Teilchen ergeben 3 · 2 = 6.'],L+3,10.5);y+=5.5;
