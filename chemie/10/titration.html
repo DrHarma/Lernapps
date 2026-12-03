@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Titration – Lern-App</title>
+<style>
+*{box-sizing:border-box}body{font-family:Segoe UI,Arial,sans-serif;margin:0;background:#eef3f8;color:#1c2a39}
+header{background:#1f4e79;color:#fff;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}header h1{margin:0;font-size:1.4rem}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tools input[type=text]{width:140px}
+.tools button,.tools label.fbtn{background:#fff;color:#1f4e79;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;font-size:.95rem;font-weight:600}
+.tools button.locked{background:#9fb0c0;color:#46586a}
+nav{display:flex;flex-wrap:wrap;gap:6px;background:#173b5c;padding:8px 14px;align-items:center}
+nav button{border:0;padding:9px 16px;border-radius:6px;background:#2d6aa0;color:#fff;cursor:pointer;font-size:1rem}
+nav button.on{background:#fff;color:#173b5c;font-weight:600}
+#prog{margin-left:auto;color:#fff;font-size:.95rem;cursor:help}
+main{max-width:1000px;margin:18px auto;padding:0 14px}section{display:none;background:#fff;border-radius:10px;padding:20px;box-shadow:0 2px 8px #0002}
+section.on{display:block}h2{margin-top:0;color:#1f4e79}
+.q{border:1px solid #d5dee8;border-radius:8px;padding:12px;margin:12px 0}.q p{margin:0 0 8px;font-weight:600}
+.opt{display:block;width:100%;text-align:left;margin:4px 0;padding:8px 12px;border:2px solid #b7c6d6;border-radius:6px;background:#f7fafc;cursor:pointer;font-size:1rem}
+.opt:hover{background:#e6f0fa}.opt.sel{border-color:#1f4e79;background:#dbe9f7}.opt.ok{background:#c8f0cf;border-color:#2e9e45}.opt.bad{background:#f7cccc;border-color:#c33}
+.fb{margin-top:6px;font-size:.95rem;color:#345}
+select,input[type=text]{font-size:1rem;padding:4px;border:1px solid #99a;border-radius:4px}
+select.ok,input.ok{background:#c8f0cf}select.bad,input.bad{background:#f7cccc}
+.btn{background:#1f4e79;color:#fff;border:0;border-radius:6px;padding:9px 16px;font-size:1rem;cursor:pointer;margin:4px 4px 4px 0}.btn.sec{background:#6b7f93}
+.cloze{line-height:2.2}
+.sim{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}.panel{flex:1;min-width:280px}
+.readout{background:#f0f5fa;border-radius:8px;padding:10px;margin:6px 0}
+input[type=range]{width:100%}
+.msg{padding:10px;border-radius:8px;background:#fff7d6;margin-top:8px;min-height:3.5em}
+ul.order{padding:0;list-style:none;margin:8px 0}
+ul.order li{background:#f4f8fc;border:1px solid #b7c6d6;border-radius:6px;margin:5px 0;padding:9px 10px;display:flex;gap:10px;align-items:center;cursor:grab;user-select:none;touch-action:none}
+ul.order li.ok{background:#c8f0cf;border-color:#2e9e45}ul.order li.bad{background:#f7cccc;border-color:#c33}
+ul.order li.drag{opacity:.55;box-shadow:0 4px 12px #0004;border-style:dashed}
+ul.order li .grip{font-size:1.3rem;color:#6b7f93}ul.order li span.t{flex:1}
+.score{font-weight:700;color:#1f4e79}
+.lab{display:flex;flex-wrap:wrap;gap:24px;align-items:center}
+.solbox{margin:12px 0;padding:12px;border:2px dashed #1f4e79;border-radius:10px;background:#f7fbff}
+.solbox h4{margin:0 0 8px;color:#1f4e79}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-width:34px;text-align:center;padding:6px 8px;border-radius:6px;background:#1f4e79;color:#fff;font-weight:700;font-size:1.1rem}
+.sol{font-size:1.4rem;font-weight:700;color:#1f7a3a;margin-top:10px;min-height:1.6em}
+.check li{margin:3px 0}.check .d{color:#1a7a35}.check .o{color:#b22}
+#report{display:none}
+@media print{body>*:not(#report){display:none!important}#report{display:block!important;background:#fff;padding:0}
+#report h1{font-size:18pt;color:#1f4e79;margin:0 0 4px}#report h2{font-size:13pt;color:#1f4e79;border-bottom:1px solid #1f4e79;margin:16px 0 6px;page-break-after:avoid}
+#report .r{margin:5px 0;page-break-inside:avoid;font-size:10.5pt}#report .good{color:#1a7a35}#report .badc{color:#b22}
+#report svg{width:230px;display:block;margin:6px 0}
+@page{margin:15mm}}
+</style></head><body>
+<header><h1>🧪 Titration – interaktive Lern-App</h1>
+<div class="tools"><input type="text" id="who" placeholder="Name (optional)">
+<button onclick="saveState()">💾 Lernstand sichern</button>
+<label class="fbtn">📂 Lernstand laden<input type="file" id="fl" accept=".json" style="display:none" onchange="loadState(this)"></label>
+<button id="pdfbtn" class="locked" onclick="makePdf()">🔒 Ergebnisse als PDF</button></div></header>
+<nav id="nav"><span id="prog"></span></nav>
+<main>
+<section id="s0"><h2>Anwendung &amp; Idee</h2>
+<p>Speiseessig wird zum Verfeinern von Speisen verwendet. Die enthaltene Essigsäure wird von Essigsäurebakterien erzeugt. Im verkauften Speiseessig muss der Massenanteil an Säure zwischen 5 % und 15 % liegen. Der Säuregehalt muss deshalb vor dem Verkauf genau bestimmt werden.</p>
+<p>Die <b>Titration</b> ist eine Methode zur Konzentrationsbestimmung von Säuren oder Basen. Ihre Grundlage ist die <b>Neutralisationsreaktion</b>:</p>
+<div class="readout">H₃O⁺ + OH⁻ → 2 H₂O<br>HCl + NaOH → NaCl + H₂O</div>
+<p>Saure Lösungen (z. B. HCl) enthalten H₃O⁺-Ionen, alkalische Lösungen (z. B. NaOH) enthalten OH⁻-Ionen. Die übrigen Ionen (Cl⁻, Na⁺) bleiben gelöst – es sind <b>Zuschauerionen</b> (spectator ions). Beim Eindampfen bleibt das Salz Natriumchlorid (Kochsalz) zurück.</p>
+<p><b>Speichern:</b> Mit „Lernstand sichern“ lädst du deinen Fortschritt als Datei herunter. Mit „Lernstand laden“ machst du später genau dort weiter. Der Stand wird außerdem automatisch im Browser gemerkt.</p>
+<p><b>PDF:</b> Der Knopf „Ergebnisse als PDF“ wird freigeschaltet, sobald du alle Aufgaben bearbeitet und jeweils auf „prüfen“ geklickt hast:</p>
+<ul class="check" id="checklist"></ul></section>
+
+<section id="s1"><h2>Grundlagen – Quiz</h2><p>Wähle pro Frage eine Antwort und klicke dann unten auf „Antworten prüfen“.</p>
+<div id="quiz"></div>
+<button class="btn" onclick="checkQuiz()">Antworten prüfen</button><button class="btn sec" onclick="buildQuiz()">Zurücksetzen</button><p class="score" id="qscore"></p>
+<h3>Lückentext</h3><div class="cloze" id="cloze"></div>
+<button class="btn" onclick="checkCloze()">Lücken prüfen</button><button class="btn sec" onclick="buildCloze()">Zurücksetzen</button><p class="score" id="cscore"></p></section>
+
+<section id="s2"><h2>Simulation: Salzsäure mit Natronlauge titrieren</h2>
+<div class="sim"><div class="panel"><svg id="svg" viewBox="0 0 300 450" width="100%" style="max-height:560px"></svg></div>
+<div class="panel">
+<p>Probelösung: <b>20 ml Salzsäure (HCl)</b> mit Phenolphthalein. Maßlösung: <b>Natronlauge (NaOH)</b> in der Bürette.</p>
+<label><b>Zugegebene Natronlauge:</b> <span id="vv">0,00</span> ml</label>
+<input type="range" id="sl" min="0" max="30" step="0.01" value="0">
+<div><button class="btn" onclick="step(-0.01)">− 0,01 ml</button><button class="btn" onclick="step(0.01)">+ 0,01 ml</button><button class="btn" onclick="step(0.1)">+ 0,1 ml</button><button class="btn" onclick="step(1)">+ 1 ml</button><button class="btn sec" onclick="setV(0)">Neustart</button></div>
+<div class="readout">Startvolumen: 0,00 ml<br>Endvolumen (Bürette): <b id="ev">0,00</b> ml<br>Verbrauchtes Volumen: <b id="vd">0,00</b> ml<br>pH-Wert der Lösung: <b id="ph">1,0</b><br>Farbe: <b id="col">farblos</b></div>
+<div class="msg" id="msg"></div>
+<p style="font-size:.9rem;color:#456">Tipp: Gib die Lauge zuerst zügig zu und dann kurz vor dem Umschlag nur noch in winzigen Schritten. Hinweis: Salzsäure und Natronlauge sind am Äquivalenzpunkt neutral (pH 7); Phenolphthalein schlägt erst im schwach alkalischen Bereich (ab ca. pH 8,2) um, also einen Tropfen später.</p>
+<div class="q" id="simq"></div>
+</div></div></section>
+
+<section id="s3"><h2>Ablauf einer Titration</h2>
+<h3>1. Beschrifte die Abbildung</h3>
+<div class="lab"><svg id="labsvg" viewBox="0 0 360 480" width="320"></svg>
+<div><div id="labsel"></div><button class="btn" onclick="checkLab()">Beschriftung prüfen</button><button class="btn sec" onclick="buildLab()">Zurücksetzen</button><p class="score" id="lscore"></p></div></div>
+<h3>2. Bringe die Sätze in die richtige Reihenfolge</h3>
+<p>Ziehe die Sätze mit der Maus (oder dem Finger) an die richtige Stelle. Die Buchstaben in Klammern ergeben bei richtiger Reihenfolge ein bekanntes Sprichwort.</p>
+<ul class="order" id="ord"></ul>
+<div class="solbox"><h4>Lösungsfeld (Buchstaben in der aktuellen Reihenfolge)</h4><div class="chips" id="chips"></div><div class="sol" id="proverb"></div></div>
+<button class="btn" onclick="checkOrder()">Reihenfolge prüfen</button><button class="btn sec" onclick="shuffleOrder()">Neu mischen</button><button class="btn sec" onclick="showSol()">Lösung zeigen</button>
+<p class="score" id="oscore"></p></section>
+</main>
+<div id="report"></div>
+<script>
+const $=id=>document.getElementById(id);
+const chk={quiz:false,cloze:false,simq:false,lab:false,order:false};
+const tabs=["Anwendung","Grundlagen","Simulation","Ablauf"];
+const nav=$('nav');
+tabs.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>show(i);nav.insertBefore(b,$('prog'))});
+function show(i){document.querySelectorAll('section').forEach((s,j)=>s.classList.toggle('on',i==j));[...nav.querySelectorAll('button')].forEach((b,j)=>b.classList.toggle('on',i==j))}
+show(0);
+function mcBuild(host,items,flag){host.innerHTML='';items.forEach(it=>{it.sel=-1;const d=document.createElement('div');d.className='q';d.innerHTML='<p>'+it.q+'</p>';
+ it.btns=it.o.map((o,k)=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>{pick(it,k);chk[flag]=false;autosave()};d.appendChild(b);return b});
+ it.fb=document.createElement('div');it.fb.className='fb';d.appendChild(it.fb);host.appendChild(d)})}
+function pick(it,k){it.btns.forEach(x=>x.className='opt');if(k>=0)it.btns[k].className='opt sel';it.sel=k;it.fb.textContent=''}
+function mcCheck(items){let ok=0;items.forEach(it=>{it.btns.forEach(b=>b.className='opt');
+ if(it.sel<0){it.fb.textContent='Keine Antwort gewählt.';return}
+ if(it.sel==it.a){it.btns[it.sel].className='opt ok';it.fb.textContent='✔ Richtig. '+(it.e||'');ok++}
+ else{it.btns[it.sel].className='opt bad';it.btns[it.a].className='opt ok';it.fb.textContent='✘ Falsch. Richtig ist: '+it.o[it.a]+'. '+(it.e||'')}});return ok}
+const quizItems=[
+{q:"Auf welcher Reaktion beruht die Titration?",o:["Redoxreaktion","Neutralisationsreaktion","Fällungsreaktion"],a:1,e:"Säure und Lauge neutralisieren sich."},
+{q:"Welche Ionen enthalten saure Lösungen (z. B. HCl)?",o:["H₃O⁺-Ionen","OH⁻-Ionen","Nur Wassermoleküle"],a:0},
+{q:"Welche Ionen enthalten alkalische Lösungen (z. B. NaOH)?",o:["H₃O⁺-Ionen","OH⁻-Ionen","Cl⁻-Ionen als Hauptbestandteil"],a:1},
+{q:"Welchen pH-Wert hat eine saure Lösung?",o:["pH > 7","pH = 7","pH < 7"],a:2},
+{q:"Was passiert bei der Neutralisation?",o:["H₃O⁺ und OH⁻ reagieren zu Wasser","Na⁺ und Cl⁻ reagieren zu Wasser","H₃O⁺ und Cl⁻ bilden ein Gas"],a:0,e:"H₃O⁺ + OH⁻ → 2 H₂O"},
+{q:"Wie nennt man die nicht an der Reaktion beteiligten Ionen (Na⁺, Cl⁻)?",o:["Zuschauerionen","Katalysatorionen","Oxoniumionen"],a:0},
+{q:"Welches Salz entsteht aus Salzsäure und Natronlauge?",o:["Natriumcarbonat","Kaliumchlorid","Natriumchlorid (Kochsalz)"],a:2,e:"HCl + NaOH → NaCl + H₂O"},
+{q:"Wie nennt man die Lösung mit bekannter Konzentration in der Bürette?",o:["Probelösung","Maßlösung","Pufferlösung"],a:1},
+{q:"Wozu dient der Indikator?",o:["Er beschleunigt die Reaktion","Er macht die pH-Wert-Änderung sichtbar","Er neutralisiert die Säure"],a:1},
+{q:"Phenolphthalein ist bei saurem pH-Wert …",o:["farblos","pink","grün"],a:0},
+{q:"Titration einer Säure mit Natronlauge und Phenolphthalein: Farbumschlag von …",o:["pink nach farblos","grün nach pink","farblos nach pink"],a:2},
+{q:"Was gilt am Äquivalenzpunkt?",o:["Die Stoffmengen von H₃O⁺ und OH⁻ sind gleich","Es ist nur noch Säure vorhanden","Die Bürette ist leer"],a:0},
+{q:"Wo liest man das Volumen an der Bürette ab?",o:["Am oberen Rand der Flüssigkeit","Am tiefsten Punkt des Meniskus","Am Hahn"],a:1}];
+const simItems=[{q:"Was bedeutet es, wenn die Lösung gerade leicht rosa wird?",o:["Die Lösung ist noch deutlich sauer","Der Äquivalenzpunkt ist gerade überschritten, die Lösung ist schwach alkalisch","Die Natronlauge ist verbraucht"],a:1,e:"Ein Tropfen Natronlauge zu viel macht die Lösung alkalisch."}];
+function buildQuiz(){mcBuild($('quiz'),quizItems,'quiz');$('qscore').textContent='';chk.quiz=false;autosave()}
+function checkQuiz(){const ok=mcCheck(quizItems);$('qscore').textContent='Ergebnis: '+ok+' von '+quizItems.length+' richtig';chk.quiz=true;autosave()}
+const clozeParts=[
+["Die Methode der Titration wird z. B. für die ",["Konzentrationsbestimmung","Gehaltsbestimmung"]," von Säuren oder Basen verwendet."],
+["Grundlage der Titration ist die ",["Neutralisationsreaktion"],"."],
+["Dabei reagieren ",["H₃O⁺","Oxoniumionen"],"-Ionen aus sauren Lösungen mit ",["OH⁻","Hydroxidionen"],"-Ionen aus alkalischen Lösungen zu Wasser."],
+["Die übrigen Ionen heißen ",["Zuschauerionen","Spectator-Ionen"],". Beim Eindampfen bleibt ein ",["Salz"]," zurück."],
+["Bei Salzsäure und Natronlauge ist das Salz ",["Natriumchlorid","NaCl","Kochsalz"],"."],
+["Das spezielle Glasgerät heißt ",["Bürette"],"; die Probelösung wird mit einem ",["Indikator"]," versetzt."],
+["Phenolphthalein schlägt von ",["farblos"]," (sauer) nach ",["pink"]," (alkalisch) um."]];
+function norm(s){return s.toLowerCase().trim().replace(/\s+/g,'').replace(/[₀-₉]/g,c=>String.fromCharCode(c.charCodeAt(0)-8272)).replace('⁺','+').replace('⁻','-')}
+function buildCloze(){const h=$('cloze');h.innerHTML='';$('cscore').textContent='';chk.cloze=false;
+ clozeParts.forEach(p=>{const d=document.createElement('div');p.forEach(x=>{if(typeof x=='string')d.append(x);else{const i=document.createElement('input');i.type='text';i.size=16;i._a=x;i.oninput=()=>{i.className='';chk.cloze=false;autosave()};d.append(i)}});h.append(d)});autosave()}
+function checkCloze(){let ok=0,n=0;document.querySelectorAll('#cloze input').forEach(i=>{n++;const g=i._a.some(a=>norm(a)==norm(i.value));i.className=g?'ok':'bad';if(g)ok++;else i.title='Lösung: '+i._a[0]});
+ $('cscore').textContent=ok+' von '+n+' Lücken richtig (bei falschen Feldern: Maus darüber halten für die Lösung)';chk.cloze=true;autosave()}
+const VP=20,cP=0.1,cM=0.1;
+function phOf(v){const nH=cP*VP,nOH=cM*v,V=VP+v;const d=(nH-nOH)/V;if(Math.abs(nH-nOH)<1e-9)return 7;return d>0?-Math.log10(d):14+Math.log10(-d)}
+function colorOf(ph){let t=Math.min(1,Math.max(0,(ph-8.2)/(12.5-8.2)));const f=0.5*t;
+ const w=[247,251,255],p=[232,70,140];return {t:f,rgb:w.map((x,i)=>Math.round(x+(p[i]-x)*f))}}
+$('svg').innerHTML=`<defs><clipPath id="fc"><path d="M100 300 L130 215 L170 215 L200 300 Z"/></clipPath><clipPath id="bc"><rect x="136" y="20" width="28" height="170"/></clipPath></defs>
+<rect x="136" y="20" width="28" height="170" fill="#fff" stroke="#444" stroke-width="2"/>
+<rect id="bl" x="136" y="20" width="28" height="170" fill="#cfe9f7" clip-path="url(#bc)"/>
+<g stroke="#444">${[...Array(11)].map((_,i)=>`<line x1="136" x2="${i%5==0?152:144}" y1="${20+i*17}" y2="${20+i*17}"/>`).join('')}</g>
+<g font-size="10" fill="#444">${[0,15,30].map((v,i)=>`<text x="104" y="${24+i*85}">${v} ml</text>`).join('')}</g>
+<rect x="128" y="190" width="44" height="10" fill="#e08a2c"/><rect x="146" y="200" width="8" height="16" fill="#aaa" stroke="#555"/>
+<text x="183" y="30" font-size="12" fill="#1f4e79">Bürette</text><text x="183" y="55" font-size="10" fill="#555">NaOH (Maßlösung)</text>
+<text x="180" y="198" font-size="11" fill="#1f4e79">Hahn</text>
+<circle id="drop" cx="150" cy="222" r="4" fill="#9fd0ee" opacity="0"/>
+<g clip-path="url(#fc)"><rect id="fl2" x="90" y="262" width="120" height="40" fill="#f7fbff"/></g>
+<path d="M100 300 L130 215 L170 215 L200 300 Z" fill="none" stroke="#333" stroke-width="2.5"/>
+<text x="150" y="322" text-anchor="middle" font-size="12" fill="#1f4e79">Erlenmeyerkolben: HCl + Phenolphthalein</text>
+<rect x="30" y="340" width="240" height="90" rx="10" fill="#f7fbff" stroke="#999" id="sw"/><text x="150" y="391" text-anchor="middle" font-size="16" id="swt">Probelösung: farblos</text>`;
+const sl=$('sl');let lastV=0,swayT;
+function fmt(x,n){return x.toFixed(n).replace('.',',')}
+function render(v){const s=fmt(v,2);['vv','ev','vd'].forEach(i=>$(i).textContent=s);
+ const ph=phOf(v),c=colorOf(ph);$('ph').textContent=fmt(ph,1);
+ const rgb=`rgb(${c.rgb})`;$('fl2').setAttribute('fill',rgb);$('sw').setAttribute('fill',rgb);
+ const name=ph<8.2?'farblos':(c.t<0.12?'ganz schwach rosa':(c.t<0.3?'leicht rosa':'rosa'));$('col').textContent=name;
+ $('swt').textContent='Probelösung: '+name;
+ const fh=Math.max(0,170*(1-v/30));const bl=$('bl');bl.setAttribute('y',190-fh);bl.setAttribute('height',fh);
+ $('fl2').setAttribute('y',262-Math.min(30,v)*0.4);
+ let m;const eq=Math.abs(v-20)<0.0001;
+ if(v==0)m='Start: Die Probelösung ist sauer (pH < 7) und mit Phenolphthalein farblos.';
+ else if(v<19)m='H₃O⁺ + OH⁻ → 2 H₂O: Die Säure wird neutralisiert. Die Lösung ist noch sauer und farblos.';
+ else if(v<20)m='Kurz vor dem Äquivalenzpunkt – jetzt in ganz kleinen Schritten zugeben!';
+ else if(eq)m='Äquivalenzpunkt: Stoffmenge H₃O⁺ = Stoffmenge OH⁻. Die Lösung ist neutral (pH 7) und noch farblos.';
+ else if(ph<8.2)m='Die Lösung ist jetzt schwach alkalisch, aber Phenolphthalein ist noch farblos (Umschlag ab ca. pH 8,2).';
+ else if(c.t<0.3)m='Der Farbumschlag: Die Lösung ist leicht rosa. Der Äquivalenzpunkt ist gerade überschritten – hier beendet man die Titration und liest das Volumen ab.';
+ else m='Zu viel Natronlauge: Die Lösung ist deutlich alkalisch und kräftiger rosa.';
+ $('msg').textContent=m;
+ if(v>lastV){const d=$('drop');let y=218;d.setAttribute('opacity',1);clearInterval(swayT);swayT=setInterval(()=>{y+=5;d.setAttribute('cy',y);if(y>=250){d.setAttribute('opacity',0);clearInterval(swayT)}},30)}
+ lastV=v}
+function setV(v){v=Math.min(30,Math.max(0,Math.round(v*100)/100));sl.value=v;render(v);autosave()}
+function step(d){setV(parseFloat(sl.value)+d)}
+sl.oninput=()=>{render(parseFloat(sl.value));autosave()};
+const sq=$('simq');
+function buildSimQ(){mcBuild(sq,simItems,'simq');chk.simq=false;const sb=document.createElement('button');sb.className='btn';sb.textContent='Prüfen';sb.onclick=()=>{mcCheck(simItems);chk.simq=true;autosave()};sq.appendChild(sb)}
+const labOpts=["","Bürette mit Maßlösung (NaOH)","Hahn","Erlenmeyerkolben mit Probelösung und Indikator","Messzylinder","Stativ"];
+const labAns=[1,2,3];
+const labSvgInner=`
+<rect x="30" y="462" width="150" height="14" rx="3" fill="#7a8794"/><rect x="50" y="20" width="10" height="445" fill="#9aa7b4"/>
+<rect x="60" y="120" width="70" height="8" fill="#9aa7b4"/><rect x="120" y="108" width="30" height="32" rx="4" fill="#5d6b78"/>
+<path d="M142 8 L186 8 L172 30 L156 30 Z" fill="#e8f1f8" stroke="#555" stroke-width="2"/>
+<rect x="156" y="30" width="16" height="220" fill="#fff" stroke="#444" stroke-width="2"/>
+<rect x="157" y="80" width="14" height="170" fill="#cfe9f7"/>
+<g stroke="#444">${[...Array(12)].map((_,i)=>`<line x1="156" x2="${i%5==0?166:161}" y1="${40+i*18}" y2="${40+i*18}"/>`).join('')}</g>
+<rect x="148" y="250" width="32" height="12" rx="2" fill="#e08a2c" stroke="#8a4d0f"/><rect x="178" y="253" width="26" height="6" rx="3" fill="#e08a2c" stroke="#8a4d0f"/>
+<rect x="160" y="262" width="8" height="30" fill="#fff" stroke="#444"/><path d="M160 292 L168 292 L164 304 Z" fill="#fff" stroke="#444"/>
+<path d="M150 340 L150 370 L100 450 Q96 458 106 458 L222 458 Q232 458 228 450 L178 370 L178 340 Z" fill="#fff" fill-opacity=".5" stroke="#333" stroke-width="2.5"/>
+<path d="M114 428 L214 428 L226 450 Q229 457 220 457 L108 457 Q99 457 102 450 Z" fill="#f4e58a" opacity=".8"/>
+<rect x="144" y="332" width="40" height="8" rx="2" fill="#fff" stroke="#333" stroke-width="2"/>
+<g font-weight="bold" font-size="18" text-anchor="middle" fill="#1f4e79">
+<line x1="190" y1="150" x2="296" y2="90" stroke="#1f4e79" stroke-width="2"/><circle cx="310" cy="82" r="16" fill="#fff" stroke="#1f4e79" stroke-width="2"/><text x="310" y="88">1</text>
+<line x1="206" y1="256" x2="294" y2="256" stroke="#1f4e79" stroke-width="2"/><circle cx="310" cy="256" r="16" fill="#fff" stroke="#1f4e79" stroke-width="2"/><text x="310" y="262">2</text>
+<line x1="190" y1="430" x2="294" y2="400" stroke="#1f4e79" stroke-width="2"/><circle cx="310" cy="396" r="16" fill="#fff" stroke="#1f4e79" stroke-width="2"/><text x="310" y="402">3</text></g>`;
+$('labsvg').innerHTML=labSvgInner;
+function buildLab(){const h=$('labsel');h.innerHTML='';$('lscore').textContent='';chk.lab=false;
+ labAns.forEach((a,i)=>{const d=document.createElement('div');d.style.margin='8px 0';d.innerHTML='<b>'+(i+1)+':</b> ';const s=document.createElement('select');s._a=a;s.onchange=()=>{s.className='';chk.lab=false;autosave()};labOpts.forEach((o,k)=>{const op=document.createElement('option');op.value=k;op.textContent=o||'– bitte wählen –';s.appendChild(op)});d.appendChild(s);h.appendChild(d)});autosave()}
+function checkLab(){let ok=0;document.querySelectorAll('#labsel select').forEach(s=>{const g=+s.value==s._a;s.className=g?'ok':'bad';if(g)ok++;else s.title='Richtig: '+labOpts[s._a]});
+ $('lscore').textContent=ok+' von 3 richtig';chk.lab=true;autosave()}
+const steps=[
+["Um die Konzentration des Speiseessigs zu bestimmen, füllt man zunächst ein bestimmtes Volumen in einen Erlenmeyerkolben.","Ü"],
+["Man spricht hier von der Probelösung.","B"],
+["In diesem Volumen ist eine bestimmte Stoffmenge an Oxoniumionen enthalten.","U"],
+["Um später den Äquivalenzpunkt zu erkennen, werden einige Tropfen des Indikators Phenolphthalein zur Probelösung gegeben.","NG"],
+["In die Bürette wird die Maßlösung, z. B. Natronlauge, gefüllt.","M"],
+["Die Konzentration der zugegebenen Maßlösung muss genau bekannt sein.","A"],
+["Das Anfangsvolumen der Bürette muss abgelesen und notiert werden.","CH"],
+["Mit dem Hahn am unteren Ende der Bürette kann die Natronlauge tropfenweise zugegeben werden.","T"],
+["So vermischen sich die Stoffe und die Neutralisationsreaktion läuft ab.","D"],
+["Nach jeder Zugabe von Natronlauge wird die Lösung im Erlenmeyerkolben geschwenkt.","E"],
+["Man gibt die Natronlauge aus der Bürette so lange tropfenweise zum Speiseessig, bis der Äquivalenzpunkt erreicht ist.","N"],
+["Den Äquivalenzpunkt erkennt man, wenn der Farbumschlag des Phenolphthaleins erfolgt.","M"],
+["Genau am Äquivalenzpunkt führt die Zugabe eines Tropfens Natronlauge dazu, dass die Lösung dauerhaft pink gefärbt bleibt.","EI"],
+["Um den Verbrauch der Maßlösung genau bestimmen zu können, liest man nun das Volumen der Maßlösung in der Bürette erneut ab.","ST"],
+["Dieses Volumen wird zur Berechnung der Konzentration der Probelösung verwendet.","ER"]];
+const ord=$('ord');
+function buildList(idxs){ord.innerHTML='';idxs.forEach(i=>{const li=document.createElement('li');li.dataset.i=i;
+ li.innerHTML='<span class="grip">⠿</span><span class="t">'+steps[i][0]+' <b>('+steps[i][1]+')</b></span>';ord.appendChild(li)});updateChips()}
+function curOrder(){return [...ord.children].map(l=>+l.dataset.i)}
+function updateChips(){const c=$('chips');c.innerHTML='';curOrder().forEach(i=>{const s=document.createElement('div');s.className='chip';s.textContent=steps[i][1];c.appendChild(s)})}
+function clearMarks(){[...ord.children].forEach(l=>l.classList.remove('ok','bad'));$('oscore').textContent='';$('proverb').textContent='';chk.order=false}
+let dragEl=null,moved=false;
+ord.addEventListener('pointerdown',e=>{const li=e.target.closest('li');if(!li)return;dragEl=li;moved=false;li.classList.add('drag');li.setPointerCapture(e.pointerId);clearMarks();e.preventDefault()});
+ord.addEventListener('pointermove',e=>{if(!dragEl)return;
+ const y=e.clientY;const others=[...ord.children].filter(l=>l!==dragEl);
+ let before=null;for(const o of others){const r=o.getBoundingClientRect();if(y<r.top+r.height/2){before=o;break}}
+ if(before!==dragEl.nextSibling){ord.insertBefore(dragEl,before);moved=true}
+ if(e.clientY<80)window.scrollBy(0,-12);else if(e.clientY>innerHeight-80)window.scrollBy(0,12);
+ updateChips()});
+function endDrag(){if(dragEl){dragEl.classList.remove('drag');dragEl=null;updateChips();autosave()}}
+ord.addEventListener('pointerup',endDrag);ord.addEventListener('pointercancel',endDrag);
+function shuffleOrder(){let a;do{a=steps.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}}while(a.filter((x,i)=>x==i).length>1);buildList(a);clearMarks();autosave()}
+function checkOrder(){const c=curOrder();let ok=0;[...ord.children].forEach((li,p)=>{const g=c[p]==p;li.classList.remove('ok','bad');li.classList.add(g?'ok':'bad');if(g)ok++});
+ const all=ok==steps.length;$('oscore').textContent=all?'🎉 Alles richtig!':ok+' von '+steps.length+' Sätzen stehen an der richtigen Stelle (grün).';
+ $('proverb').textContent=all?'Lösungssatz: Übung macht den Meister':'Lies die Buchstaben im Lösungsfeld – sobald alle Sätze stimmen, ergibt sich ein Sprichwort.';chk.order=true;autosave()}
+function showSol(){buildList(steps.map((_,i)=>i));[...ord.children].forEach(l=>l.classList.add('ok'));$('oscore').textContent='Lösung angezeigt (zählt nicht als bearbeitet – bitte selbst ordnen und prüfen).';$('proverb').textContent='Lösungssatz: Übung macht den Meister';chk.order=false;autosave()}
+/* Fortschritt / PDF-Freigabe */
+function status(){const n=[];
+ const qa=quizItems.filter(i=>i.sel>=0).length;
+ n.push(['Quiz: alle '+quizItems.length+' Fragen beantworten und prüfen',qa==quizItems.length&&chk.quiz,qa+'/'+quizItems.length+' beantwortet'+(chk.quiz?'':', noch nicht geprüft')]);
+ const ins=[...document.querySelectorAll('#cloze input')],fi=ins.filter(i=>i.value.trim()).length;
+ n.push(['Lückentext: alle Lücken ausfüllen und prüfen',fi==ins.length&&chk.cloze,fi+'/'+ins.length+' ausgefüllt'+(chk.cloze?'':', noch nicht geprüft')]);
+ n.push(['Simulation: Frage beantworten und prüfen',simItems[0].sel>=0&&chk.simq,simItems[0].sel>=0?(chk.simq?'':'noch nicht geprüft'):'nicht beantwortet']);
+ const ls=[...document.querySelectorAll('#labsel select')],lf=ls.filter(s=>+s.value>0).length;
+ n.push(['Beschriftung: alle 3 Teile zuordnen und prüfen',lf==3&&chk.lab,lf+'/3 zugeordnet'+(chk.lab?'':', noch nicht geprüft')]);
+ n.push(['Reihenfolge: Sätze ordnen und prüfen',chk.order,chk.order?'':'noch nicht geprüft']);
+ return n}
+function refresh(){const st=status(),done=st.filter(x=>x[1]).length,all=done==st.length;
+ $('prog').textContent='Fortschritt: '+done+' von '+st.length+' Aufgabenteilen';
+ $('pdfbtn').className=all?'':'locked';$('pdfbtn').textContent=(all?'📄':'🔒')+' Ergebnisse als PDF';
+ $('checklist').innerHTML=st.map(x=>`<li class="${x[1]?'d':'o'}">${x[1]?'✔':'○'} ${x[0]}${x[1]||!x[2]?'':' <small>('+x[2]+')</small>'}</li>`).join('')}
+/* Lernstand */
+const KEY='titration-app-v2';
+function getState(){return{version:2,saved:new Date().toISOString(),name:$('who').value,chk:{...chk},
+ quiz:quizItems.map(i=>i.sel),cloze:[...document.querySelectorAll('#cloze input')].map(i=>i.value),
+ sim:parseFloat(sl.value),simq:simItems.map(i=>i.sel),
+ lab:[...document.querySelectorAll('#labsel select')].map(s=>+s.value),order:curOrder()}}
+function applyState(s){try{
+ $('who').value=s.name||'';
+ quizItems.forEach((it,k)=>pick(it,s.quiz[k]??-1));$('qscore').textContent='';
+ document.querySelectorAll('#cloze input').forEach((i,k)=>{i.value=s.cloze[k]||'';i.className=''});$('cscore').textContent='';
+ sl.value=s.sim||0;lastV=s.sim||0;render(s.sim||0);
+ simItems.forEach((it,k)=>pick(it,s.simq[k]??-1));
+ document.querySelectorAll('#labsel select').forEach((x,k)=>{x.value=s.lab[k]||0;x.className=''});$('lscore').textContent='';
+ if(s.order&&s.order.length==steps.length){buildList(s.order);clearMarks()}
+ const c=s.chk||{};
+ if(c.quiz)checkQuiz();if(c.cloze)checkCloze();if(c.simq){mcCheck(simItems);chk.simq=true}if(c.lab)checkLab();if(c.order)checkOrder();
+ }catch(e){alert('Der Lernstand konnte nicht vollständig geladen werden.')}}
+let saveT;function autosave(){refresh();try{localStorage.setItem(KEY,JSON.stringify(getState()))}catch(e){}}
+$('who').oninput=autosave;
+function saveState(){const s=getState();const b=new Blob([JSON.stringify(s,null,1)],{type:'application/json'});const a=document.createElement('a');
+ const n=(s.name||'lernstand').replace(/[^\wäöüÄÖÜß-]+/g,'_');a.href=URL.createObjectURL(b);a.download='titration_'+n+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function loadState(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{applyState(JSON.parse(r.result));autosave();alert('Lernstand geladen.')}catch(e){alert('Datei ungültig.')}};r.readAsText(f);inp.value=''}
+/* PDF */
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function makePdf(){
+ const st=status(),miss=st.filter(x=>!x[1]);
+ if(miss.length){alert('Das PDF kann erst erstellt werden, wenn alle Aufgaben bearbeitet und geprüft sind.\n\nNoch offen:\n• '+miss.map(x=>x[0]+(x[2]?' ('+x[2]+')':'')).join('\n• '));show(0);return}
+ const d=new Date().toLocaleString('de-DE');let h=`<h1>Titration – Ergebnisse</h1><div class="r">${esc($('who').value||'')} ${$('who').value?'· ':''}${d}</div>`;
+ let right=0;quizItems.forEach(i=>{if(i.sel==i.a)right++});
+ h+=`<h2>1. Grundlagen-Quiz (${right} von ${quizItems.length} richtig)</h2>`;
+ const qrow=(it,n)=>{const s=it.sel<0?'<span class="badc">keine Antwort</span>':(it.sel==it.a?'<span class="good">✔ richtig</span>':'<span class="badc">✘ deine Antwort: '+esc(it.o[it.sel])+'</span>');
+  return `<div class="r"><b>${n}. ${esc(it.q)}</b><br>Richtige Antwort: <b>${esc(it.o[it.a])}</b>${it.e?' – '+esc(it.e):''}<br>${s}</div>`};
+ quizItems.forEach((it,k)=>h+=qrow(it,k+1));
+ h+='<h2>2. Lückentext</h2>';
+ const inputs=[...document.querySelectorAll('#cloze input')];let idx=0;
+ clozeParts.forEach(p=>{let line='';p.forEach(x=>{if(typeof x=='string')line+=esc(x);else{const v=inputs[idx++].value;const g=x.some(a=>norm(a)==norm(v));line+=`<b class="good">${esc(x[0])}</b>`+(g?'':(v?` <span class="badc">(deine Eingabe: ${esc(v)})</span>`:''))}});h+=`<div class="r">${line}</div>`});
+ h+='<h2>3. Simulation – Frage</h2>'+qrow(simItems[0],1);
+ h+=`<div class="r">Eingestelltes Volumen Natronlauge: ${fmt(parseFloat(sl.value),2)} ml, pH ${fmt(phOf(parseFloat(sl.value)),1)}</div>`;
+ h+='<h2>4. Beschriftung des Versuchsaufbaus</h2><svg viewBox="0 0 360 480">'+labSvgInner+'</svg>';
+ const sels=[...document.querySelectorAll('#labsel select')];
+ labAns.forEach((a,i)=>{const v=+sels[i].value;h+=`<div class="r"><b>${i+1}:</b> ${esc(labOpts[a])} ${v==a?'<span class="good">✔</span>':'<span class="badc">(deine Antwort: '+esc(labOpts[v])+')</span>'}</div>`});
+ h+='<h2>5. Richtige Reihenfolge der Titration</h2>';
+ steps.forEach((s,i)=>h+=`<div class="r">${i+1}. ${esc(s[0])} <b>(${s[1]})</b></div>`);
+ h+='<div class="r"><b>Lösungssatz:</b> '+steps.map(s=>s[1]).join('')+' = <b>Übung macht den Meister</b></div>';
+ const okc=curOrder().filter((x,i)=>x==i).length;
+ h+=`<div class="r">Deine Reihenfolge: ${okc} von ${steps.length} Sätzen an der richtigen Stelle.</div>`;
+ $('report').innerHTML=h;window.print()}
+buildQuiz();buildCloze();buildSimQ();buildLab();shuffleOrder();render(0);
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.version==2)applyState(s)}catch(e){}
+refresh();
+</script></body></html>
