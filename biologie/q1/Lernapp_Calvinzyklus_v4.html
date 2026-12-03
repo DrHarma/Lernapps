@@ -1,0 +1,230 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lernapp Calvinzyklus</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f3f7f1;color:#222;line-height:1.45}
+header{background:#2e7d32;color:#fff;padding:14px 20px}header h1{margin:0;font-size:1.3rem}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 20px;background:#dfeedd}
+nav button{border:0;padding:8px 14px;border-radius:6px;background:#fff;cursor:pointer;font-size:.95rem}
+nav button.on{background:#2e7d32;color:#fff}
+main{max-width:980px;margin:auto;padding:16px 20px}
+section{display:none}section.on{display:block}
+.card{background:#fff;border-radius:8px;padding:14px 18px;margin:12px 0;box-shadow:0 1px 3px #0002}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:6px 8px;text-align:left;vertical-align:top}th{background:#e8f2e6}
+button.act{padding:7px 13px;margin:6px 6px 0 0;border:1px solid #2e7d32;background:#fff;color:#2e7d32;border-radius:6px;cursor:pointer}
+button.act.p{background:#2e7d32;color:#fff}
+.q{margin:14px 0}.opt{display:block;margin:4px 0;padding:7px 10px;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer;width:100%;text-align:left;font-size:.95rem}
+.ok{background:#c8e6c9!important;border-color:#2e7d32!important}.bad{background:#ffcdd2!important;border-color:#c62828!important}
+.fb{margin-top:6px;font-size:.92rem;color:#444}
+.pool{min-height:44px;padding:6px;border:1px dashed #888;border-radius:8px;background:#fafafa;margin-bottom:8px}
+.chip{display:inline-block;padding:6px 11px;margin:3px;border:1px solid #888;border-radius:16px;background:#fff;cursor:grab;font-size:.9rem}
+.chip.sel{background:#fff3b0;border-color:#b58900}
+.cell{min-height:38px;border:2px dashed #aaa;border-radius:6px;padding:3px;background:#fff}
+.cell.over{background:#eef7ff}
+select,input[type=text],input[type=number],textarea{font:inherit;padding:4px 6px;border:1px solid #888;border-radius:5px}
+textarea{width:100%;box-sizing:border-box;min-height:140px}
+td input[type=text]{width:100%;box-sizing:border-box}
+.help{border-top:2px dashed #2e7d32;margin-top:16px;padding-top:8px}
+.score{font-weight:bold;margin-top:8px}
+.bar{background:#ddd;border-radius:6px;height:12px;width:160px;display:inline-block;vertical-align:middle}.bar i{display:block;height:12px;background:#2e7d32;border-radius:6px}
+.muted{color:#666;font-size:.9rem}
+#report{display:none}#report td,#report th{font-size:10pt}
+#report .r{color:#1b5e20}#report .w{color:#b71c1c}
+@media print{body.printing header,body.printing nav,body.printing main{display:none}body.printing #report{display:block;padding:10px;background:#fff}
+#report h1{font-size:18pt}#report h2{font-size:13pt;margin-top:14px;border-bottom:1px solid #999}#report table{page-break-inside:auto}#report tr{page-break-inside:avoid}}
+</style></head><body>
+<header><h1>🌱 Lernapp: Synthesereaktion &amp; Calvinzyklus</h1></header>
+<nav id="nav"></nav><main>
+
+<section><div class="card"><h2>1 · Überblick (Lückentext)</h2>
+<p class="muted">Wähle in jeder Lücke die passende Antwort aus, dann „Überprüfen“.</p>
+<div id="cloze"></div>
+<button class="act p" onclick="chkCloze()">Überprüfen</button><button class="act" onclick="showCloze()">Lösung zeigen</button><button class="act" onclick="rstCloze()">Zurücksetzen</button>
+<p class="score" id="cloze_s"></p></div>
+
+<div class="card"><h2>Die drei Phasen des Calvinzyklus</h2>
+<p class="muted">Fülle die Tabelle mit eigenen Stichworten aus (Bild 3 hilft).</p>
+<table id="ph"></table>
+<button class="act p" onclick="chkFree('ph')">Überprüfen</button><button class="act" onclick="showFree('ph')">Musterlösung anzeigen</button><button class="act" onclick="rstFree('ph')">Zurücksetzen</button>
+<p class="score" id="ph_s"></p><div id="ph_m"></div>
+<div class="help"><button class="act" id="dnd1_b" onclick="tgl('dnd1')">Hilfe: Begriffe zum Zuordnen einblenden (Drag &amp; Drop)</button>
+<div id="dnd1w" style="display:none"><p class="muted">Ziehe die Felder in die Tabelle (oder Feld anklicken, dann Zelle anklicken). Klick auf ein platziertes Feld entfernt es. Es gibt Ablenker.</p><div id="dnd1"></div>
+<button class="act p" onclick="chkDnd('dnd1')">Überprüfen</button><button class="act" onclick="showDnd('dnd1')">Lösung zeigen</button><button class="act" onclick="rstDnd('dnd1')">Zurücksetzen</button><p class="score" id="dnd1_s"></p></div></div></div></section>
+
+<section><div class="card"><h2>2 · Diagramm-Auswertung</h2>
+<h3>Bild 1: Autoradiogramm (Calvin-Versuch)</h3><div id="q1"></div></div>
+<div class="card"><h3>Bild 2: Ermittlung des CO₂-Akzeptors</h3>
+<svg viewBox="0 0 420 220" width="460"><rect width="420" height="220" fill="#fff" stroke="#999"/>
+<line x1="50" y1="190" x2="400" y2="190" stroke="#000"/><line x1="50" y1="20" x2="50" y2="190" stroke="#000"/>
+<line x1="230" y1="20" x2="230" y2="190" stroke="#c00" stroke-dasharray="4"/><text x="236" y="32" font-size="11" fill="#c00">CO₂ entfernt</text>
+<polyline points="50,70 230,70 290,140 400,155" fill="none" stroke="#1a3a8a" stroke-width="3"/>
+<polyline points="50,150 230,150 270,90 310,50 400,45" fill="none" stroke="#b00" stroke-width="3" stroke-dasharray="5"/>
+<text x="90" y="62" font-size="12" fill="#1a3a8a">PGS</text><text x="90" y="168" font-size="12" fill="#b00">RubP</text>
+<text x="150" y="208" font-size="11">Zeit (s) →</text><text x="4" y="14" font-size="11">relativer Gehalt</text></svg>
+<p class="muted">Schematische Nachzeichnung nach Bild 2.</p><div id="q2"></div></div></section>
+
+<section><div class="card"><h2>3 · Edukte für ein Molekül Glucose</h2>
+<p>Nutze Bild 3. Gib an, was <b>insgesamt</b> eingesetzt werden muss, damit ein Molekül Glucose (C₆H₁₂O₆) entsteht.</p>
+<table id="edu"></table>
+<button class="act p" onclick="chkEdu()">Überprüfen</button><button class="act" onclick="showEdu()">Lösung zeigen</button><button class="act" onclick="rstEdu()">Zurücksetzen</button>
+<p class="score" id="edu_s"></p>
+<p class="muted">Tipp: Wie viele C-Atome werden pro Durchlauf fixiert? Wie viele Moleküle PGS entstehen aus einem CO₂? Wo werden ATP und NADPH+H⁺ verbraucht?</p></div></section>
+
+<section><div class="card"><h2>4 · Vergleich Calvin- und Citratzyklus</h2>
+<p class="muted">Trage selbst Stichworte ein. Die automatische Prüfung sucht Schlüsselbegriffe; vergleiche zusätzlich mit der Musterlösung.</p>
+<table id="cmp"></table>
+<button class="act p" onclick="chkFree('cmp')">Überprüfen</button><button class="act" onclick="showFree('cmp')">Musterlösung anzeigen</button><button class="act" onclick="rstFree('cmp')">Zurücksetzen</button>
+<p class="score" id="cmp_s"></p><div id="cmp_m"></div>
+<div class="help"><button class="act" id="dnd2_b" onclick="tgl('dnd2')">Hilfe: Begriffe zum Zuordnen einblenden (Drag &amp; Drop)</button>
+<div id="dnd2w" style="display:none"><p class="muted">Ordne die Felder zu. Es gibt Ablenker.</p><div id="dnd2"></div>
+<button class="act p" onclick="chkDnd('dnd2')">Überprüfen</button><button class="act" onclick="showDnd('dnd2')">Lösung zeigen</button><button class="act" onclick="rstDnd('dnd2')">Zurücksetzen</button><p class="score" id="dnd2_s"></p></div></div></div></section>
+
+<section><div class="card"><h2>5 · Transfer (Aufgabe 3)</h2>
+<p>Das Enzym <b>Phosphoribulokinase</b> katalysiert den Umbau von Ribulose-5-phosphat im Calvinzyklus (Bild 3). Stelle eine <b>Hypothese</b> auf, welche Auswirkungen eine verminderte Aktivität dieses Enzyms auf die Fotosyntheseleistung haben wird.</p>
+<textarea id="tr" placeholder="Deine Hypothese (mit Begründung) …"></textarea>
+<div><button class="act" onclick="hint()">Denkanstoß</button><button class="act p" onclick="erw()">Erwartungshorizont einblenden</button></div>
+<div id="hints" class="fb"></div><div id="erw"></div><p class="score" id="tr_s"></p></div></section>
+
+<section><div class="card"><h2>6 · Lernstand</h2>
+<p>Name: <input type="text" id="nm" placeholder="optional" oninput="S.name=this.value;save()"></p>
+<table id="prog"></table>
+<p class="muted">Der Stand wird automatisch im Browser gespeichert (lokal auf diesem Gerät).</p>
+<button class="act p" onclick="pdf()">Als PDF exportieren</button><button class="act" onclick="expJ()">Lernstand sichern (Datei)</button>
+<button class="act" onclick="document.getElementById('imp').click()">Lernstand laden</button><input type="file" id="imp" accept=".json" style="display:none" onchange="impJ(this)">
+<button class="act" onclick="rstAll()">Alles zurücksetzen</button>
+<p class="muted">PDF: Es öffnet sich der Druckdialog – dort „Als PDF speichern“ wählen. Das PDF enthält Schülerlösung und richtige Lösung nebeneinander.</p></div></section>
+</main><div id="report"></div>
+<script>
+const $=i=>document.getElementById(i);
+let S;try{S=JSON.parse(localStorage.getItem('calvin_v4')||'null')}catch(e){}
+S=S||{name:'',a:{},res:{}};
+function save(){try{localStorage.setItem('calvin_v4',JSON.stringify(S))}catch(e){}prog()}
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const TABS=["Überblick","Diagramme","Edukte","Vergleich","Transfer","Lernstand"];
+TABS.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>show(i);$('nav').appendChild(b)});
+function show(i){document.querySelectorAll('section').forEach((s,j)=>s.classList.toggle('on',i==j));[...$('nav').children].forEach((b,j)=>b.classList.toggle('on',i==j));if(i==5)prog()}
+const MOD={cloze:'Lückentext Überblick',ph:'Phasen-Tabelle (Freitext)',dnd1:'Phasen-Tabelle (Drag & Drop-Hilfe)',q1:'Bild 1 (Autoradiogramm)',q2:'Bild 2 (CO₂-Akzeptor)',edu:'Edukte für 1 Glucose',cmp:'Vergleich (Freitext)',dnd2:'Vergleich (Drag & Drop-Hilfe)',tr:'Transfer (Selbsteinschätzung)'};
+function setRes(k,c,t,u){S.res[k]={c:c,t:t};$(k+'_s')&&($(k+'_s').textContent=c+' von '+t+(u||' richtig'));save()}
+function tgl(k){S.a['sh_'+k]=!S.a['sh_'+k];save();shw(k)}
+function shw(k){const o=!!S.a['sh_'+k];$(k+'w').style.display=o?'':'none';$(k+'_b').textContent=o?'Hilfe ausblenden':'Hilfe: Begriffe zum Zuordnen einblenden (Drag & Drop)';if(o)rDnd(k)}
+
+const CL=[
+"Die Synthesereaktion findet im {Stroma|Thylakoidlumen|Mitochondrienmatrix|Cytoplasma} der Chloroplasten statt. Sie ist {lichtunabhängig|lichtabhängig|sauerstoffabhängig}, benötigt aber die Produkte der Fotoreaktion: {ATP und NADPH+H⁺|ADP und NADP⁺|O₂ und H₂O}.",
+"Melvin Calvin verfolgte den Weg des Kohlenstoffs mit dem Tracer {¹⁴CO₂|¹²CO₂|H₂¹⁸O} in einzelligen Grünalgen. Die Stoffe wurden durch {Dünnschichtchromatographie|Destillation|Elektrolyse} getrennt und durch {Autoradiographie|Titration|Mikroskopie} nachgewiesen.",
+"Nach kurzer Belichtungszeit war zuerst {PGS|Glucose|RubP} markiert, das erste Produkt nach der CO₂-Fixierung. Der CO₂-Akzeptor ist {RubP|PGS|GAP}, ein Molekül mit {fünf|drei|sechs} Kohlenstoffatomen.",
+"Die Fixierung wird vom Enzym {Rubisco|ATP-Synthase|Phosphoribulokinase} katalysiert. Das instabile Zwischenprodukt mit {sechs|drei|zwei} C-Atomen zerfällt in zwei Moleküle PGS.",
+"In der Reduktionsphase wird PGS unter Verbrauch von ATP und NADPH+H⁺ zu {GAP|RubP|CO₂} umgesetzt. Aus {zwei|einem|sechs} Molekülen GAP entsteht ein Molekül Glucose.",
+"In der Regenerationsphase wird aus GAP unter ATP-Verbrauch wieder {RubP|PGS|Glucose} gebildet. Weil pro Durchlauf nur {ein|drei|sechs} Kohlenstoffatom(e) fixiert wird, muss der Zyklus für ein Glucosemolekül {sechsmal|zweimal|einmal} durchlaufen werden."];
+function renderCloze(){let n=0;$('cloze').innerHTML='';CL.forEach(t=>{const p=document.createElement('p');p.innerHTML=t.replace(/\{([^}]+)\}/g,(m,g)=>{const o=g.split('|'),id='c'+(n++);return '<select data-id="'+id+'" data-ans="'+o[0]+'"><option value="">–</option>'+[...o].sort((a,b)=>a.localeCompare(b,'de')).map(x=>'<option'+(S.a[id]==x?' selected':'')+'>'+x+'</option>').join('')+'</select>'});$('cloze').appendChild(p)});
+document.querySelectorAll('#cloze select').forEach(s=>s.onchange=()=>{S.a[s.dataset.id]=s.value;s.className='';save()});if(S.res.cloze)$('cloze_s').textContent=S.res.cloze.c+' von '+S.res.cloze.t+' richtig'}
+function chkCloze(){let c=0,t=0;document.querySelectorAll('#cloze select').forEach(s=>{t++;const ok=s.value==s.dataset.ans;if(ok)c++;s.className=ok?'ok':'bad'});setRes('cloze',c,t)}
+function showCloze(){document.querySelectorAll('#cloze select').forEach(s=>{s.value=s.dataset.ans;S.a[s.dataset.id]=s.value;s.className='ok'});save()}
+function rstCloze(){document.querySelectorAll('#cloze select').forEach(s=>{delete S.a[s.dataset.id]});delete S.res.cloze;$('cloze_s').textContent='';renderCloze();save()}
+
+const F={
+ph:{heads:['Phase','Kernvorgang','Eingesetzte Stoffe / Energie','Ergebnis'],rows:[
+{l:'1 · Fixierung',c:[[['rubisco','fixier','gebunden','bindet','angelagert'],'CO₂ wird durch Rubisco an RubP gebunden'],[['co₂','co2','rubp','ribulose'],'CO₂, RubP'],[['pgs','phosphoglycerin','c3','drei'],'PGS (C3)']]},
+{l:'2 · Reduktion',c:[[['reduk','phosphoryl'],'PGS wird phosphoryliert und reduziert'],[['atp','nadph'],'ATP, NADPH+H⁺'],[['gap','glycerinaldehyd','glucose'],'GAP, daraus Glucose']]},
+{l:'3 · Regeneration',c:[[['regenerier','umbau','umgebaut','neu gebildet','wiederher'],'GAP wird zum CO₂-Akzeptor umgebaut'],[['gap','atp'],'GAP, ATP'],[['rubp','ribulose','akzeptor'],'RubP (C5)']]}]},
+cmp:{heads:['Merkmal','Calvinzyklus','Citratzyklus'],rows:[
+{l:'Ort',c:[[['stroma'],'Stroma'],[['matrix','mitochondri'],'Matrix der Mitochondrien']]},
+{l:'Stoffwechselart',c:[[['anabol','aufbau','assimil'],'anabolisch (Aufbau)'],[['katabol','abbau','dissimil'],'katabolisch (Abbau)']]},
+{l:'Umgang mit CO₂',c:[[['fix','gebunden','aufgenommen','eingebaut'],'CO₂ wird fixiert'],[['freigesetzt','abgegeben','frei','entsteht'],'CO₂ wird freigesetzt']]},
+{l:'Akzeptor im Kreislauf',c:[[['rubp','ribulose'],'RubP (C5)'],[['oxalacetat','oxalessig'],'Oxalacetat (C4)']]},
+{l:'Energie / Coenzyme',c:[[['verbrauch','benötigt','braucht','atp','nadph'],'verbraucht ATP und NADPH+H⁺'],[['nadh','fadh','liefert','bildet','gewinn'],'liefert NADH+H⁺, FADH₂, ATP/GTP']]}]}};
+function rFree(k){const f=F[k];let h='<tr>'+f.heads.map(x=>'<th>'+x+'</th>').join('')+'</tr>';
+f.rows.forEach((r,i)=>{h+='<tr><td><b>'+r.l+'</b></td>'+r.c.map((c,j)=>'<td><input type="text" data-k="'+k+i+'_'+j+'" value="'+esc(S.a[k+i+'_'+j]||'')+'"></td>').join('')+'</tr>'});
+$(k).innerHTML=h;$(k).querySelectorAll('input').forEach(x=>x.oninput=()=>{S.a[x.dataset.k]=x.value;x.className='';save()});
+if(S.res[k])$(k+'_s').textContent=S.res[k].c+' von '+S.res[k].t+' Feldern erkannt'}
+function chkFree(k){let c=0,t=0;$(k).querySelectorAll('input').forEach(x=>{const m=x.dataset.k.slice(k.length).split('_'),kw=F[k].rows[+m[0]].c[+m[1]][0],v=x.value.toLowerCase(),ok=kw.some(w=>v.includes(w));t++;if(ok)c++;x.className=ok?'ok':'bad'});setRes(k,c,t,' Felder erkannt')}
+function showFree(k){const f=F[k];$(k+'_m').innerHTML='<h4>Musterlösung</h4><table><tr>'+f.heads.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+f.rows.map(r=>'<tr><td>'+r.l+'</td>'+r.c.map(c=>'<td>'+c[1]+'</td>').join('')+'</tr>').join('')+'</table>'}
+function rstFree(k){F[k].rows.forEach((r,i)=>r.c.forEach((c,j)=>delete S.a[k+i+'_'+j]));delete S.res[k];$(k+'_s').textContent='';$(k+'_m').innerHTML='';save();rFree(k)}
+
+const D={
+dnd1:{heads:['Phase','Kernvorgang','Eingesetzt','Ergebnis'],rows:[
+{l:'1 · Fixierung',a:['CO₂ wird durch Rubisco an RubP gebunden','CO₂, RubP','PGS (C3)']},
+{l:'2 · Reduktion',a:['PGS wird phosphoryliert und reduziert','ATP, NADPH+H⁺','GAP, daraus Glucose']},
+{l:'3 · Regeneration',a:['GAP wird zum CO₂-Akzeptor umgebaut','GAP, ATP','RubP (C5)']}],
+x:['Glucose wird oxidiert','CO₂ wird freigesetzt','O₂ und NADP⁺']},
+dnd2:{heads:['Merkmal','Calvinzyklus','Citratzyklus'],rows:[
+{l:'Ort',a:['Stroma','Matrix der Mitochondrien']},
+{l:'Stoffwechselart',a:['anabolisch (Aufbau)','katabolisch (Abbau)']},
+{l:'CO₂',a:['wird fixiert','wird freigesetzt']},
+{l:'Akzeptor im Kreislauf',a:['RubP (C5)','Oxalacetat (C4)']},
+{l:'Energie / Coenzyme',a:['verbraucht ATP und NADPH+H⁺','liefert NADH+H⁺, FADH₂ und ATP/GTP']}],
+x:['Cytoplasma','Thylakoidmembran','Citrat (C6)']}};
+let selChip=null;
+function rDnd(k){const d=D[k],pl=S.a[k]||{},used=Object.values(pl);
+const chips=[];d.rows.forEach(r=>r.a.forEach(x=>chips.push(x)));d.x.forEach(x=>chips.push(x));
+const sorted=[...chips].sort((a,b)=>a.localeCompare(b,'de'));
+let h='<div class="pool">'+sorted.filter(c=>!used.includes(c)).map(c=>'<span class="chip" draggable="true" data-c="'+esc(c)+'">'+esc(c)+'</span>').join('')+'</div><table><tr>'+d.heads.map(x=>'<th>'+x+'</th>').join('')+'</tr>';
+d.rows.forEach((r,i)=>{h+='<tr><td><b>'+r.l+'</b></td>';r.a.forEach((a,j)=>{const id=i+'_'+j,v=pl[id];h+='<td><div class="cell" data-id="'+id+'">'+(v?'<span class="chip" draggable="true" data-c="'+esc(v)+'" data-from="'+id+'">'+esc(v)+'</span>':'')+'</div></td>'});h+='</tr>'});
+$(k).innerHTML=h+'</table>';
+$(k).querySelectorAll('.chip').forEach(c=>{c.ondragstart=e=>{e.dataTransfer.setData('text/plain',JSON.stringify({c:c.dataset.c,from:c.dataset.from||null}))};
+c.onclick=e=>{e.stopPropagation();if(c.dataset.from){delete S.a[k][c.dataset.from];save();rDnd(k)}else{selChip=c.dataset.c;$(k).querySelectorAll('.chip').forEach(x=>x.classList.toggle('sel',x==c))}}});
+$(k).querySelectorAll('.cell').forEach(c=>{c.ondragover=e=>{e.preventDefault();c.classList.add('over')};c.ondragleave=()=>c.classList.remove('over');
+c.ondrop=e=>{e.preventDefault();const o=JSON.parse(e.dataTransfer.getData('text/plain'));put(k,c.dataset.id,o.c,o.from)};
+c.onclick=()=>{if(selChip){put(k,c.dataset.id,selChip,null);selChip=null}}});
+const pool=$(k).querySelector('.pool');pool.ondragover=e=>e.preventDefault();
+pool.ondrop=e=>{e.preventDefault();const o=JSON.parse(e.dataTransfer.getData('text/plain'));if(o.from){delete S.a[k][o.from];save();rDnd(k)}};
+if(S.res[k])$(k+'_s').textContent=S.res[k].c+' von '+S.res[k].t+' richtig'}
+function put(k,id,c,from){const p=S.a[k]=S.a[k]||{};if(from)delete p[from];p[id]=c;save();rDnd(k)}
+function chkDnd(k){const d=D[k],p=S.a[k]||{};let c=0,t=0;d.rows.forEach((r,i)=>r.a.forEach((a,j)=>{t++;const id=i+'_'+j,cell=$(k).querySelector('[data-id="'+id+'"]'),ok=p[id]==a;if(ok)c++;cell.style.borderColor=ok?'#2e7d32':'#c62828';cell.style.background=ok?'#c8e6c9':(p[id]?'#ffcdd2':'#fff')}));setRes(k,c,t)}
+function showDnd(k){const p=S.a[k]={};D[k].rows.forEach((r,i)=>r.a.forEach((a,j)=>p[i+'_'+j]=a));save();rDnd(k);chkDnd(k)}
+function rstDnd(k){S.a[k]={};delete S.res[k];$(k+'_s').textContent='';save();rDnd(k)}
+
+const QZ={q1:[
+{q:'Warum wurde ¹⁴CO₂ als Tracer eingesetzt?',o:['Es beschleunigt die Fotosynthese','Es markiert neu gebildete Stoffe radioaktiv und macht sie nachweisbar','Es tötet die Algen ab'],a:1,e:'Nur durch den Tracer lässt sich belegen, dass Stoffe erst nach der Zugabe gebildet wurden.'},
+{q:'Weshalb werden die Algen mit heißem Ethanol abgetötet?',o:['Um alle Stoffwechselvorgänge zu stoppen','Um Chlorophyll zu bilden','Um ¹⁴C zu erzeugen'],a:0,e:'So wird der Stoffwechsel zu definierten Zeitpunkten angehalten.'},
+{q:'Nach 0,5 s ist nur PGS markiert, nach 10 s zusätzlich GAP, Glucose und RubP. Was folgt daraus?',o:['Glucose entsteht zuerst','PGS ist das erste Produkt der CO₂-Fixierung, die übrigen Stoffe entstehen daraus','RubP entsteht aus Glucose'],a:1,e:'Je kürzer die Zeit, desto näher am Anfang des Stoffwechselwegs.'},
+{q:'Wie wird die Radioaktivität sichtbar gemacht?',o:['Fotofilm auf der Chromatographieplatte wird geschwärzt','Farbreaktion mit Iod','Messung der Fluoreszenz'],a:0,e:'Strahlung der markierten Stoffe schwärzt den Film.'}],
+q2:[
+{q:'Was zeigt sich nach Entfernen des CO₂?',o:['RubP steigt, PGS sinkt','PGS steigt, RubP sinkt','Beide bleiben konstant'],a:0,e:'RubP wird weiter gebildet, aber nicht mehr verbraucht; PGS entsteht nicht mehr neu.'},
+{q:'Welcher Stoff ist der CO₂-Akzeptor?',o:['PGS','RubP','Glucose'],a:1,e:'Seine Konzentration steigt bei fehlendem CO₂.'},
+{q:'Was lässt sich aus dem Sinken von PGS schließen?',o:['PGS reagiert zu anderen Stoffen weiter','PGS wird zu CO₂ abgebaut','PGS wird nicht umgesetzt'],a:0,e:'PGS wird weiter umgesetzt, am Ende entsteht wieder RubP – ein Kreislauf.'}]};
+function rQuiz(k){const el=$(k);el.innerHTML='';QZ[k].forEach((q,i)=>{const d=document.createElement('div');d.className='q';d.innerHTML='<b>'+q.q+'</b>';const fb=document.createElement('div');fb.className='fb';const key=k+'_'+i;
+q.o.forEach((t,j)=>{const b=document.createElement('button');b.className='opt';b.textContent=t;b.onclick=()=>{if(S.a[key]!=null)return;S.a[key]=j;qScore(k);rQuiz(k)};d.appendChild(b)});
+if(S.a[key]!=null){const bs=d.querySelectorAll('.opt');bs[q.a].classList.add('ok');if(S.a[key]!=q.a)bs[S.a[key]].classList.add('bad');fb.textContent=q.e}d.appendChild(fb);el.appendChild(d)});
+const n=QZ[k].filter((q,i)=>S.a[k+'_'+i]!=null).length;const s=document.createElement('p');s.className='score';s.textContent=n?(S.res[k]?S.res[k].c:0)+' von '+QZ[k].length+' richtig ('+n+' beantwortet)':'';el.appendChild(s);
+const r=document.createElement('button');r.className='act';r.textContent='Zurücksetzen';r.onclick=()=>{QZ[k].forEach((q,i)=>delete S.a[k+'_'+i]);delete S.res[k];save();rQuiz(k)};el.appendChild(r)}
+function qScore(k){let c=0;QZ[k].forEach((q,i)=>{if(S.a[k+'_'+i]==q.a)c++});S.res[k]={c:c,t:QZ[k].length};save()}
+
+const EDU=[['CO₂-Moleküle',6],['Durchläufe des Calvinzyklus',6],['RubP-Moleküle, die in der Fixierung gebunden werden',6],['PGS-Moleküle, die entstehen',12],['ATP-Moleküle gesamt (Reduktion + Regeneration)',18],['NADPH+H⁺-Moleküle gesamt',12]];
+function rEdu(){$('edu').innerHTML='<tr><th>Größe (für 1 Glucose)</th><th>Anzahl</th></tr>'+EDU.map((e,i)=>'<tr><td>'+e[0]+'</td><td><input type="number" min="0" style="width:80px" data-i="'+i+'" value="'+(S.a['e'+i]==null?'':S.a['e'+i])+'"></td></tr>').join('');
+$('edu').querySelectorAll('input').forEach(x=>x.oninput=()=>{S.a['e'+x.dataset.i]=x.value;x.className='';save()});if(S.res.edu)$('edu_s').textContent=S.res.edu.c+' von '+S.res.edu.t+' richtig'}
+function chkEdu(){let c=0;$('edu').querySelectorAll('input').forEach(x=>{const ok=x.value!==''&&+x.value==EDU[x.dataset.i][1];if(ok)c++;x.className=ok?'ok':'bad'});setRes('edu',c,EDU.length)}
+function showEdu(){EDU.forEach((e,i)=>S.a['e'+i]=e[1]);save();rEdu();chkEdu()}
+function rstEdu(){EDU.forEach((e,i)=>delete S.a['e'+i]);delete S.res.edu;$('edu_s').textContent='';save();rEdu()}
+
+const HI=['Welche Rolle spielt Ribulose-1,5-bisphosphat für Rubisco?','Was bedeutet weniger RubP für die Menge an fixiertem CO₂ und gebildetem PGS, GAP und Glucose?','Was geschieht dann mit dem Verbrauch von ATP und NADPH+H⁺ – und was bedeutet das für die Fotoreaktion?'];
+const EW=['Weniger RubP wird aus Ribulose-5-phosphat regeneriert (Mangel an CO₂-Akzeptor).','Rubisco kann weniger CO₂ fixieren, daher entstehen weniger PGS, GAP und Glucose.','ATP und NADPH+H⁺ werden weniger verbraucht; ADP, Phosphat und NADP⁺ stehen der Fotoreaktion weniger zur Verfügung.','Die Fotoreaktion wird gebremst; insgesamt sinkt die Fotosyntheseleistung.','Formulierung als Hypothese (wenn – dann – weil) mit Bezug zu Bild 3.'];
+function rTr(){$('tr').value=S.a.tr||'';$('tr').oninput=()=>{S.a.tr=$('tr').value;save()};$('hints').innerHTML=(S.a.hn?HI.slice(0,S.a.hn).map((h,i)=>'<p>💡 '+(i+1)+'. '+h+'</p>').join(''):'');if(S.a.erw)erw(true)}
+function hint(){S.a.hn=Math.min((S.a.hn||0)+1,HI.length);save();rTr()}
+function erw(init){if(init!==true&&!(S.a.tr||'').trim()&&!confirm('Du hast noch nichts geschrieben. Erwartungshorizont trotzdem anzeigen?'))return;S.a.erw=1;S.a.ew=S.a.ew||[];save();
+$('erw').innerHTML='<h4>Erwartungshorizont – vergleiche mit deiner Antwort und hake ab, was du genannt hast</h4>'+EW.map((e,i)=>'<label style="display:block;margin:4px 0"><input type="checkbox" data-i="'+i+'" '+(S.a.ew.includes(i)?'checked':'')+'> '+e+'</label>').join('');
+$('erw').querySelectorAll('input').forEach(x=>x.onchange=()=>{S.a.ew=[...$('erw').querySelectorAll('input')].filter(y=>y.checked).map(y=>+y.dataset.i);S.res.tr={c:S.a.ew.length,t:EW.length};$('tr_s').textContent=S.a.ew.length+' von '+EW.length+' Aspekten genannt';save()});
+if(S.res.tr)$('tr_s').textContent=S.res.tr.c+' von '+S.res.tr.t+' Aspekten genannt'}
+
+function prog(){if(!$('prog'))return;$('nm').value=S.name||'';let h='<tr><th>Modul</th><th>Ergebnis</th><th></th></tr>';Object.keys(MOD).forEach(k=>{const r=S.res[k];const p=r?Math.round(100*r.c/r.t):0;h+='<tr><td>'+MOD[k]+'</td><td>'+(r?r.c+' / '+r.t+' ('+p+' %)':'noch nicht bearbeitet')+'</td><td><span class="bar"><i style="width:'+p+'%"></i></span></td></tr>'});$('prog').innerHTML=h}
+
+function T(heads,rows){return '<table><tr>'+heads.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>'}
+const MK=ok=>ok?'<span class="r">✓</span>':'<span class="w">✗</span>';
+function pdf(){const H=['Aufgabe','Schülerlösung','Richtige Lösung','Ergebnis'];
+let h='<h1>Lernstand: Synthesereaktion &amp; Calvinzyklus</h1><p>Name: '+esc(S.name||'–')+' · Datum: '+new Date().toLocaleDateString('de-DE')+'</p><h2>Ergebnisübersicht</h2>'+
+T(['Modul','Ergebnis'],Object.keys(MOD).map(k=>{const r=S.res[k];return [MOD[k],r?r.c+' / '+r.t:'nicht bearbeitet']}));
+let n=0,rows=[];CL.forEach((t,si)=>{let ok=true;const stu=esc(t).replace(/\{([^}]+)\}/g,(m,g)=>{const id='c'+(n++),ans=g.split('|')[0],v=S.a[id];if(v!=ans)ok=false;return '<b class="'+(v==ans?'r':'w')+'">['+esc(v||'___')+']</b>'});
+const cor=esc(t).replace(/\{([^}]+)\}/g,(m,g)=>'<b>['+g.split('|')[0]+']</b>');rows.push(['Satz '+(si+1),stu,cor,MK(ok)])});
+h+='<h2>'+MOD.cloze+'</h2>'+T(H,rows);
+['ph','cmp'].forEach(k=>{const f=F[k];rows=[];f.rows.forEach((r,i)=>r.c.forEach((c,j)=>{const v=S.a[k+i+'_'+j]||'',ok=c[0].some(w=>v.toLowerCase().includes(w));rows.push([esc(r.l)+' – '+esc(f.heads[j+1]),esc(v||'–'),esc(c[1]),MK(ok)])}));
+h+='<h2>'+MOD[k]+'</h2>'+T(H.slice(0,3).concat(['automatisch erkannt']),rows)+'<p class="muted">Freitext: Die Erkennung sucht Schlüsselbegriffe; formulierungsbedingte Abweichungen bitte selbst vergleichen.</p>'});
+['dnd1','dnd2'].forEach(k=>{if(!(S.a[k]&&Object.keys(S.a[k]).length))return;const d=D[k],p=S.a[k];rows=[];d.rows.forEach((r,i)=>r.a.forEach((a,j)=>{const v=p[i+'_'+j];rows.push([esc(r.l)+' – '+esc(d.heads[j+1]),esc(v||'–'),esc(a),MK(v==a)])}));h+='<h2>'+MOD[k]+'</h2>'+T(H,rows)});
+['q1','q2'].forEach(k=>{rows=QZ[k].map((q,i)=>{const v=S.a[k+'_'+i];return [esc(q.q),v==null?'–':esc(q.o[v]),esc(q.o[q.a])+'<br><i>'+esc(q.e)+'</i>',MK(v==q.a)]});h+='<h2>'+MOD[k]+'</h2>'+T(H,rows)});
+rows=EDU.map((e,i)=>{const v=S.a['e'+i],has=v!==undefined&&v!=='';return [esc(e[0]),has?esc(v):'–',e[1],MK(has&&+v==e[1])]});h+='<h2>'+MOD.edu+'</h2>'+T(H,rows);
+h+='<h2>'+MOD.tr+'</h2><p><b>Aufgabe:</b> Hypothese zur verminderten Aktivität der Phosphoribulokinase.</p><p><b>Schülerlösung:</b><br>'+esc(S.a.tr||'–').replace(/\n/g,'<br>')+'</p><p><b>Erwartungshorizont</b> (Selbsteinschätzung):</p>'+
+T(['Aspekt','Von Schüler/in als genannt markiert'],EW.map((e,i)=>[esc(e),S.a.erw?MK((S.a.ew||[]).includes(i)):'nicht bearbeitet']));
+$('report').innerHTML=h;document.body.classList.add('printing');window.onafterprint=()=>document.body.classList.remove('printing');window.print();setTimeout(()=>document.body.classList.remove('printing'),1500)}
+function expJ(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='lernstand_calvinzyklus.json';a.click()}
+function impJ(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{S=JSON.parse(r.result);save();all();alert('Lernstand geladen.')}catch(e){alert('Datei nicht lesbar.')}};r.readAsText(f)}
+function rstAll(){if(confirm('Wirklich den gesamten Lernstand löschen?')){S={name:'',a:{},res:{}};save();all()}}
+function all(){renderCloze();rFree('ph');rFree('cmp');shw('dnd1');shw('dnd2');rQuiz('q1');rQuiz('q2');rEdu();rTr();prog()}
+all();show(0);
+</script></body></html>
