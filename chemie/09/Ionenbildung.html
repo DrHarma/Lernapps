@@ -38,19 +38,21 @@ details.zus summary{cursor:pointer;font-weight:600}
 <nav id="nav"></nav>
 <main>
 <section id="s0"><h2>1 · Einstieg: Natrium trifft Chlor</h2>
+<div class="box" id="loadBanner" style="display:none">Es gibt einen gespeicherten Lernstand. <button class="b g" onclick="loadSaved()">📂 Gespeicherten Lernstand laden</button></div>
 <p>Ein Natrium-Atom und ein Chlor-Atom treffen aufeinander. Beobachte genau, was sich dabei verändert.</p>
 <canvas id="cv" width="700" height="240"></canvas><br>
 <button class="b" onclick="startAcc()">▶ Neu starten</button>
 <div class="box">Beim Zusammentreffen entsteht Natriumchlorid (Kochsalz). Was hat sich in den Atomen verändert? Das untersuchst du jetzt.</div>
-<p><b>Aufgabe:</b> Beschreibe, was du beobachtet hast, und äußere eine Vermutung, was bei der Reaktion mit den Atomen geschieht.</p>
+<div id="taskE"><p><b>Aufgabe:</b> Beschreibe, was du beobachtet hast, und äußere eine Vermutung, was bei der Reaktion mit den Atomen geschieht.</p>
 <textarea id="vermutung" rows="3" placeholder="Meine Beobachtung und Vermutung …" oninput="save()"></textarea>
+<button class="b g" onclick="resetTask('taskE',[],[])">↺ Zurücksetzen</button></div>
 <button class="b o" onclick="go(1);done('einstieg')">Weiter zum Baukasten →</button></section>
 
 <section id="s1"><h2>2 · Baukasten und Reaktion</h2>
 <h3>Schritt 1: Baue beide Atome</h3>
 <p>Verteile die Elektronen auf die Schalen. Die 1. Schale fasst maximal 2, die 2. Schale 8 und die 3. Schale 8 Elektronen. Es wird von innen nach außen aufgefüllt. Erst wenn beide Atome richtig gebaut sind, geht es weiter.</p>
 <div class="row"><div class="atom" id="bNa"></div><div class="atom" id="bCl"></div></div>
-<p style="text-align:center"><button class="b" onclick="bCheck()">Beide Atome prüfen</button></p>
+<p style="text-align:center"><button class="b" onclick="bCheck()">Beide Atome prüfen</button><button class="b g" onclick="bReset()">↺ Baukasten zurücksetzen</button></p>
 <div class="fb" id="bfb" style="text-align:center"></div>
 <div data-hk="baukasten"></div>
 
@@ -71,7 +73,7 @@ details.zus summary{cursor:pointer;font-weight:600}
 <tr><td>Natrium-Teilchen</td><td><input class="n" id="p1" type="number"></td><td><input class="n" id="e1" type="number"></td><td><select id="c1"><option value="">–</option><option value="pos">positiv</option><option value="neg">negativ</option></select></td></tr>
 <tr><td>Chlor-Teilchen</td><td><input class="n" id="p2" type="number"></td><td><input class="n" id="e2" type="number"></td><td><select id="c2"><option value="">–</option><option value="pos">positiv</option><option value="neg">negativ</option></select></td></tr></table>
 <p>Wie viele Außenelektronen haben die Teilchen nun? Natrium-Teilchen: <input class="n" id="o1" type="number"> (Schale 2) &nbsp; Chlor-Teilchen: <input class="n" id="o2" type="number"> (Schale 3)</p>
-<button class="b" onclick="chkMove()">Prüfen</button><div class="fb" id="mvfb"></div>
+<button class="b" onclick="chkMove()">Prüfen</button><button class="b g" onclick="resetTask('step3',['auswert'],[])">↺ Zurücksetzen</button><div class="fb" id="mvfb"></div>
 <div data-hk="auswert"></div>
 </div></section>
 
@@ -95,63 +97,66 @@ details.zus summary{cursor:pointer;font-weight:600}
 <button class="b o" onclick="go(3);done('wissen')">Weiter zu den Übungen →</button></section>
 
 <section id="s3"><h2>4 · Übungen</h2>
-<h3>Aufgabe 1: Elektronenanzahl und Schalenverteilung</h3>
+<div id="task1"><h3>Aufgabe 1: Elektronenanzahl und Schalenverteilung</h3>
 <p class="hint">Verteilung mit Kommas, innen beginnend, z. B. 2,8,1</p>
 <table id="t1"><tr><th>Element</th><th>Elektronen</th><th>Verteilung</th></tr></table>
-<button class="b" onclick="chk1()">Prüfen</button><div class="fb" id="fb1"></div><div data-hk="u1"></div>
-<h3>Aufgabe 2: Was fehlt, was wird abgegeben?</h3>
+<button class="b" onclick="chk1()">Prüfen</button><button class="b g" onclick="resetTask('task1',['Übung 1'],[])">↺ Zurücksetzen</button><div class="fb" id="fb1"></div></div><div data-hk="u1"></div>
+<div id="task2"><h3>Aufgabe 2: Was fehlt, was wird abgegeben?</h3>
 <p>Wähle den günstigeren Weg zur vollen Außenschale und trage die Anzahl der abgegebenen oder aufgenommenen Elektronen ein.</p>
 <table id="t2"><tr><th>Element</th><th>Vorgang</th><th>Anzahl der Elektronen</th></tr></table>
-<button class="b" onclick="chk2()">Prüfen</button><div class="fb" id="fb2"></div><div data-hk="u2"></div>
-<h3>Aufgabe 3: Protonen, Elektronen, Ionenschreibweise</h3>
+<button class="b" onclick="chk2()">Prüfen</button><button class="b g" onclick="resetTask('task2',['Übung 2'],[])">↺ Zurücksetzen</button><div class="fb" id="fb2"></div></div><div data-hk="u2"></div>
+<div id="task3"><h3>Aufgabe 3: Protonen, Elektronen, Ionenschreibweise</h3>
 <p class="hint">Schreibe die Ladung hinter das Symbol, z. B. Na+ oder, bei mehrfacher Ladung, mit Zahl. Edelgase bilden kein Ion: Symbol ohne Ladung.</p>
 <table id="t3"><tr><th>Element</th><th>Protonen</th><th>Elektronen (nachher)</th><th>Vergleich</th><th>Ion</th></tr></table>
-<button class="b" onclick="chk3()">Prüfen</button><div class="fb" id="fb3"></div><div data-hk="u3"></div>
+<button class="b" onclick="chk3()">Prüfen</button><button class="b g" onclick="resetTask('task3',['Übung 3'],[])">↺ Zurücksetzen</button><div class="fb" id="fb3"></div></div><div data-hk="u3"></div>
 <button class="b o" onclick="go(4)">Weiter: Zusammenhang mit dem PSE →</button></section>
 
 <section id="s4"><h2>5 · Zusammenhang mit dem PSE</h2>
-<h3>Tabelle ausfüllen</h3>
+<div id="task4"><h3>Tabelle ausfüllen</h3>
 <table id="t4"><tr><th>Hauptgruppe</th><th>Beispiel</th><th>Außenelektronen</th><th>Vorgang</th><th>Wertigkeit</th><th>Ionenladung</th></tr></table>
-<button class="b" onclick="chk4()">Prüfen</button><div class="fb" id="fb4"></div><div data-hk="tab"></div>
-<h3>Leite selbst ab</h3>
+<button class="b" onclick="chk4()">Prüfen</button><button class="b g" onclick="resetTask('task4',['Tabelle Hauptgruppen'],[])">↺ Zurücksetzen</button><div class="fb" id="fb4"></div></div><div data-hk="tab"></div>
+<div id="taskAbl"><h3>Leite selbst ab</h3>
 <p>Betrachte deine ausgefüllte Tabelle. Welcher Zusammenhang besteht zwischen <b>Hauptgruppe</b>, <b>Außenelektronen</b>, <b>Wertigkeit</b> und <b>Ionenladung</b>? Wann ist die Ladung positiv, wann negativ?</p>
 <textarea id="abl" rows="5" placeholder="Meine Ableitung …" oninput="save();stand()"></textarea>
+<button class="b" onclick="showSK()">✔ Selbstkontrolle anzeigen</button><button class="b g" onclick="resetTask('taskAbl',[],[])">↺ Zurücksetzen</button>
+<div class="box" id="sk" data-hide="1" style="display:none"><b>Zum Vergleich:</b> Die Hauptgruppennummer gibt die Zahl der Außenelektronen an. Atome mit 1 bis 3 Außenelektronen geben diese ab: Die Wertigkeit entspricht der Hauptgruppe, die Ladung ist positiv (Kation). Atome mit 5 bis 7 Außenelektronen nehmen Elektronen auf: Die Wertigkeit ist 8 minus Hauptgruppe, die Ladung ist negativ (Anion). Edelgase haben eine volle Außenschale und bilden keine Ionen. Die Wertigkeit ist der Betrag der Ionenladung.</div></div>
 <div data-hk="abl"></div>
-<button class="b" onclick="showSK()">✔ Selbstkontrolle anzeigen</button>
-<div class="box" id="sk" style="display:none"><b>Zum Vergleich:</b> Die Hauptgruppennummer gibt die Zahl der Außenelektronen an. Atome mit 1 bis 3 Außenelektronen geben diese ab: Die Wertigkeit entspricht der Hauptgruppe, die Ladung ist positiv (Kation). Atome mit 5 bis 7 Außenelektronen nehmen Elektronen auf: Die Wertigkeit ist 8 minus Hauptgruppe, die Ladung ist negativ (Anion). Edelgase haben eine volle Außenschale und bilden keine Ionen. Die Wertigkeit ist der Betrag der Ionenladung.</div>
-<h3>Übung: Vom Ion zur Hauptgruppe</h3>
+<div id="task5"><h3>Übung: Vom Ion zur Hauptgruppe</h3>
 <table id="t5"><tr><th>Ion</th><th>Wertigkeit</th><th>Hauptgruppe</th><th>Art</th></tr></table>
-<button class="b" onclick="chk5()">Prüfen</button><div class="fb" id="fb5"></div><div data-hk="ion"></div>
+<button class="b" onclick="chk5()">Prüfen</button><button class="b g" onclick="resetTask('task5',['Übung Ion → Gruppe'],[])">↺ Zurücksetzen</button><div class="fb" id="fb5"></div></div><div data-hk="ion"></div>
 
 <h3>Zusatzaufgaben</h3>
-<details class="zus"><summary>⭐ Zusatz A: Die 4. Hauptgruppe (freiwillig)</summary>
+<details class="zus" id="zA"><summary>⭐ Zusatz A: Die 4. Hauptgruppe (freiwillig)</summary>
 <p>Kohlenstoff (6 Elektronen) steht in der 4. Hauptgruppe. Wie viele Elektronen müsste er abgeben oder aufnehmen, um eine volle Außenschale zu erreichen? Erkläre, warum Kohlenstoff deshalb kaum Ionen bildet.</p>
-<textarea rows="4" data-z="z1" oninput="zText(this)" placeholder="Meine Antwort …"></textarea></details>
-<details class="zus"><summary>⭐ Zusatz B: Eisen bildet mehrere Ionen (freiwillig)</summary>
+<textarea rows="4" data-z="z1" oninput="zText(this)" placeholder="Meine Antwort …"></textarea>
+<button class="b g" onclick="resetTask('zA',[],['z1'])">↺ Zurücksetzen</button></details>
+<details class="zus" id="zB"><summary>⭐ Zusatz B: Eisen bildet mehrere Ionen (freiwillig)</summary>
 <p>Eisen (26 Protonen) kann zwei verschiedene Ionen bilden: Fe<sup>2+</sup> und Fe<sup>3+</sup>. Gib jeweils Protonen- und Elektronenzahl an.</p>
 <table><tr><th>Ion</th><th>Protonen</th><th>Elektronen</th></tr>
 <tr><td>Fe<sup>2+</sup></td><td><input class="n" id="zb1" type="number"></td><td><input class="n" id="zb2" type="number"></td></tr>
 <tr><td>Fe<sup>3+</sup></td><td><input class="n" id="zb3" type="number"></td><td><input class="n" id="zb4" type="number"></td></tr></table>
 <button class="b" onclick="chkZ2()">Prüfen</button><div class="fb" id="fbz2"></div>
 <p>Was folgt daraus für die Regel, die du oben abgeleitet hast, bei Metallen wie Eisen?</p>
-<textarea rows="2" data-z="z2t" oninput="zText(this)" placeholder="Meine Antwort …"></textarea></details>
-<details class="zus"><summary>⭐ Zusatz C: Rückwärts vom Ion zum Element (freiwillig)</summary>
+<textarea rows="2" data-z="z2t" oninput="zText(this)" placeholder="Meine Antwort …"></textarea>
+<button class="b g" onclick="resetTask('zB',[],['z2'])">↺ Zurücksetzen</button></details>
+<details class="zus" id="zC"><summary>⭐ Zusatz C: Rückwärts vom Ion zum Element (freiwillig)</summary>
 <p>Bestimme aus Ladung und Elektronenzahl die Protonenzahl und das Element (Periodensystem benutzen).</p>
 <table><tr><th>Ion</th><th>Elektronen</th><th>Protonen</th><th>Element</th></tr>
 <tr><td>X<sup>3+</sup></td><td>10</td><td><input class="n" id="zc1p" type="number"></td><td><input class="n" id="zc1s"></td></tr>
 <tr><td>X<sup>2−</sup></td><td>18</td><td><input class="n" id="zc2p" type="number"></td><td><input class="n" id="zc2s"></td></tr>
 <tr><td>X<sup>+</sup></td><td>18</td><td><input class="n" id="zc3p" type="number"></td><td><input class="n" id="zc3s"></td></tr></table>
-<button class="b" onclick="chkZ3()">Prüfen</button><div class="fb" id="fbz3"></div></details>
-<details class="zus"><summary>⭐ Zusatz D: Gleiche Elektronenzahl, unterschiedliche Größe (freiwillig)</summary>
+<button class="b" onclick="chkZ3()">Prüfen</button><button class="b g" onclick="resetTask('zC',[],['z4'])">↺ Zurücksetzen</button><div class="fb" id="fbz3"></div></details>
+<details class="zus" id="zD"><summary>⭐ Zusatz D: Gleiche Elektronenzahl, unterschiedliche Größe (freiwillig)</summary>
 <p>Die Ionen O<sup>2−</sup>, F<sup>−</sup>, Na<sup>+</sup>, Mg<sup>2+</sup> und Al<sup>3+</sup> haben alle dieselbe Elektronenzahl. Wie viele sind es? Ordne sie nach der Größe (1 = größtes Ion, 5 = kleinstes Ion).</p>
 <p>Elektronen pro Ion: <input class="n" id="zd0" type="number"></p>
 <table><tr><th>O<sup>2−</sup></th><th>F<sup>−</sup></th><th>Na<sup>+</sup></th><th>Mg<sup>2+</sup></th><th>Al<sup>3+</sup></th></tr><tr id="zdrow"></tr></table>
 <p>Begründe die Reihenfolge (Tipp: Vergleiche die Protonenzahlen. Mehr Protonen ziehen dieselbe Elektronenzahl stärker an.):</p>
 <textarea rows="3" data-zt="z3" oninput="zText(this)" placeholder="Meine Begründung …"></textarea>
-<button class="b" onclick="chkZ4()">Prüfen</button><div class="fb" id="fbz4"></div></details>
-<details class="zus"><summary>⭐ Zusatz E: Transferfrage (freiwillig)</summary>
+<button class="b" onclick="chkZ4()">Prüfen</button><button class="b g" onclick="resetTask('zD',[],['z3'])">↺ Zurücksetzen</button><div class="fb" id="fbz4"></div></details>
+<details class="zus" id="zE"><summary>⭐ Zusatz E: Transferfrage (freiwillig)</summary>
 <p>Warum bilden Edelgase wie Neon oder Argon keine Ionen? Nutze die Begriffe Außenschale, Elektronen und Ladung.</p>
-<textarea rows="4" data-z="z5" oninput="zText(this)" placeholder="Meine Antwort …"></textarea></details>
+<textarea rows="4" data-z="z5" oninput="zText(this)" placeholder="Meine Antwort …"></textarea>
+<button class="b g" onclick="resetTask('zE',[],['z5'])">↺ Zurücksetzen</button></details>
 <button class="b o" onclick="go(5)">Weiter: Atom- und Ionenradius →</button></section>
 
 <section id="s5"><h2>6 · Atomradius und Ionenradius</h2>
@@ -159,32 +164,51 @@ details.zus summary{cursor:pointer;font-weight:600}
 <div id="radBtns"></div>
 <svg id="radSvg" width="100%" viewBox="0 0 460 210" style="max-width:520px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px"></svg>
 <p class="hint">Ungefähre Werte. Je nach Quelle weichen sie leicht ab (Ionenradien nach Shannon, Atomradien als empirische bzw. kovalente Radien).</p>
-<h3>Aufgabe 1: Größer oder kleiner?</h3>
+<div id="taskR"><h3>Aufgabe 1: Größer oder kleiner?</h3>
 <table id="t6"><tr><th>Teilchenpaar</th><th>Das Ion ist … als das Atom</th></tr></table>
 <h3>Aufgabe 2: Begründung</h3>
 <div id="radQ"></div>
-<button class="b" onclick="chk6()">Prüfen</button><div class="fb" id="fb6"></div><div data-hk="rad"></div>
+<button class="b" onclick="chk6()">Prüfen</button><button class="b g" onclick="resetTask('taskR',['Radien'],[])">↺ Zurücksetzen</button><div class="fb" id="fb6"></div></div><div data-hk="rad"></div>
 <button class="b o" onclick="go(6)">Weiter zum Test →</button></section>
 
-<section id="s6"><h2>7 · Abschlusstest</h2><div id="quiz"></div>
-<button class="b" onclick="chkQ()">Auswerten</button><div class="fb" id="fbq"></div>
+<section id="s6"><h2>7 · Abschlusstest</h2><div id="taskQ"><div id="quiz"></div>
+<button class="b" onclick="chkQ()">Auswerten</button><button class="b g" onclick="resetTask('taskQ',['Test'],[])">↺ Test zurücksetzen</button><div class="fb" id="fbq"></div></div>
 <button class="b o" onclick="go(7)">Zum Lernstand →</button></section>
 
 <section id="s7"><h2>8 · Lernstand</h2>
 <p>Name: <input class="t" id="nm" oninput="save();rep()" placeholder="Vorname"> Klasse: <input class="n" id="kl" oninput="save();rep()"></p>
 <table id="stand"></table>
-<div class="box">Reflexion: Das habe ich verstanden / Das ist noch unklar:<br><textarea id="refl" rows="3" oninput="save();rep()"></textarea></div>
+<div class="box" id="taskRefl">Reflexion: Das habe ich verstanden / Das ist noch unklar:<br><textarea id="refl" rows="3" oninput="save();rep()"></textarea><button class="b g" onclick="resetTask('taskRefl',[],[]);rep()">↺ Zurücksetzen</button></div>
+<div class="box warn">Der Lernstand wird <b>nicht automatisch</b> gespeichert. Er bleibt nur erhalten, wenn du auf „Lernstand speichern“ klickst.</div>
+<button class="b o" onclick="persist()">💾 Lernstand speichern</button>
 <button class="b" onclick="rep();window.print()">📄 Als PDF speichern / drucken</button>
-<button class="b g" onclick="if(confirm('Alles zurücksetzen?')){localStorage.removeItem('ion4');location.reload()}">Alles zurücksetzen</button>
-<p class="hint">Im Druckdialog „Als PDF speichern“ wählen. Bearbeitete Zusatzaufgaben und deine Ableitung erscheinen automatisch im Lernstand und im PDF.</p></section>
+<button class="b g" onclick="loadSaved()">📂 Gespeicherten Lernstand laden</button>
+<button class="b g" onclick="newStart()">Neu beginnen</button>
+<button class="b g" onclick="delSaved()">Gespeicherten Lernstand löschen</button>
+<div class="fb" id="savemsg"></div>
+<p class="hint">Im Druckdialog „Als PDF speichern“ wählen. Bearbeitete Zusatzaufgaben und deine Ableitung erscheinen automatisch im Lernstand und im PDF. „Neu beginnen“ verwirft alle nicht gespeicherten Eingaben.</p></section>
 </main>
 <div id="report"></div>
 <script>
 const $=id=>document.getElementById(id);
+const KEY='ion5';let dirty=false;
 function conf(z){const c=[];let r=z;for(const m of [2,8,8,2]){if(r<=0)break;const t=Math.min(m,r);c.push(t);r-=t}return c}
-const S=JSON.parse(localStorage.getItem('ion4')||'{"u":{},"sc":{},"b":{},"h":{},"z":{}}');
-function save(){S.v=$('vermutung').value;S.nm=$('nm').value;S.kl=$('kl').value;S.refl=$('refl').value;S.ab=$('abl').value;localStorage.setItem('ion4',JSON.stringify(S))}
-function done(k,v){S.sc[k]=v===undefined?(S.sc[k]||'bearbeitet'):v;save();stand()}
+let S={"u":{},"sc":{},"b":{},"h":{},"z":{}};
+let loadedFlag=false;
+if(sessionStorage.getItem('ionload')==='1'){sessionStorage.removeItem('ionload');try{S=JSON.parse(localStorage.getItem(KEY))||S;loadedFlag=true}catch(e){}}
+function save(){S.v=$('vermutung').value;S.nm=$('nm').value;S.kl=$('kl').value;S.refl=$('refl').value;S.ab=$('abl').value;dirty=true}
+function persist(){save();S.savedAt=new Date().toLocaleString('de-DE');localStorage.setItem(KEY,JSON.stringify(S));dirty=false;const m=$('savemsg');m.className='fb ok';m.textContent='✔ Lernstand gespeichert ('+S.savedAt+').'}
+function loadSaved(){if(!localStorage.getItem(KEY)){alert('Es ist noch kein Lernstand gespeichert.');return}if(dirty&&!confirm('Nicht gespeicherte Eingaben gehen verloren. Trotzdem laden?'))return;sessionStorage.setItem('ionload','1');dirty=false;location.reload()}
+function newStart(){if(confirm('Alle nicht gespeicherten Eingaben verwerfen und neu beginnen?')){dirty=false;location.reload()}}
+function delSaved(){if(confirm('Den gespeicherten Lernstand dauerhaft löschen?')){localStorage.removeItem(KEY);$('savemsg').className='fb';$('savemsg').textContent='Gespeicherter Lernstand gelöscht.';$('loadBanner').style.display='none'}}
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+function done(k,v){S.sc[k]=v===undefined?(S.sc[k]||'bearbeitet'):v;dirty=true;stand()}
+function resetTask(id,scKeys,zKeys){const r=$(id);
+r.querySelectorAll('input,select,textarea').forEach(el=>{if(el.type==='radio'||el.type==='checkbox')el.checked=false;else el.value=''});
+r.querySelectorAll('.ok,.bad').forEach(el=>{el.classList.remove('ok','bad')});
+r.querySelectorAll('.fb').forEach(el=>{el.textContent='';el.className='fb'});
+r.querySelectorAll('[data-hide]').forEach(el=>el.style.display='none');
+scKeys.forEach(k=>delete S.sc[k]);zKeys.forEach(k=>delete S.z[k]);save();stand()}
 const tabs=["1 Einstieg","2 Baukasten","3 Ionen","4 Übungen","5 Zusammenhang mit dem PSE","6 Radien","7 Test","8 Lernstand"];
 function nav(){$('nav').innerHTML=tabs.map((t,i)=>{const lk=i>=2&&i<=6&&!S.u.wissen;return `<button id="n${i}" ${lk?'disabled':''} onclick="go(${i})">${lk?'🔒 ':''}${t}</button>`}).join('');$('n'+cur).classList.add('act')}
 let cur=0;
@@ -197,7 +221,6 @@ shells.forEach((n,i)=>{const r=R[i];o+=`<circle r="${r}" fill="none" stroke="#94
 for(let k=0;k<n;k++){const a=2*Math.PI*k/Math.max(n,1)-Math.PI/2+i*.4;o+=`<circle cx="${r*Math.cos(a)}" cy="${r*Math.sin(a)}" r="5" fill="#2563eb"/>`}});
 for(let i=shells.length;i<3;i++)o+=`<circle r="${R[i]}" fill="none" stroke="#e2e8f0" stroke-dasharray="3 3"/>`;
 o+=`<circle r="20" fill="#fecaca" stroke="#dc2626"/><text y="5" text-anchor="middle" font-size="13">${z}p⁺</text></svg><div><b>${label||ionL(sym,charge||0)}</b></div>`;return o}
-/* Hilfekarten */
 const HK={
 baukasten:["Die Elektronenzahl im neutralen Atom ist gleich der Protonenzahl (Ordnungszahl).","Natrium hat 11, Chlor hat 17 Elektronen.","Fülle von innen nach außen: Schale 1 höchstens 2, Schale 2 höchstens 8, Schale 3 höchstens 8.","Lösung: Natrium 2 | 8 | 1, Chlor 2 | 8 | 7."],
 drag:["Die beiden Atome reagieren miteinander.","Ein Atom hat nur ein einzelnes Elektron auf der Außenschale, dem anderen fehlt nur eines zur vollen Schale.","Ziehe das einzelne Außenelektron von Natrium in die äußere Schale von Chlor."],
@@ -211,20 +234,19 @@ ion:["Die Wertigkeit ist der Betrag der Ladung.","Positiv bedeutet Kation, negat
 rad:["Vergleiche die Zahl der besetzten Schalen von Atom und Ion.","Kation: Die äußerste Schale fehlt, die Protonenzahl bleibt gleich. Der Kern zieht die übrigen Elektronen stärker an.","Anion: Gleiche Schalenzahl, aber mehr Elektronen, die sich gegenseitig abstoßen, bei gleicher Kernladung."]};
 const hkN={};
 function hkInit(){document.querySelectorAll('[data-hk]').forEach(d=>{const k=d.dataset.hk;hkN[k]=0;d.innerHTML=`<button class="b g" onclick="hkNext('${k}')">💡 Hilfekarte</button><div class="hkc" id="hkc_${k}"></div>`})}
-function hkNext(k){const n=hkN[k];if(n>=HK[k].length)return;hkN[k]++;S.h[k]=Math.max(S.h[k]||0,hkN[k]);save();
+function hkNext(k){const n=hkN[k];if(n>=HK[k].length)return;hkN[k]++;S.h[k]=Math.max(S.h[k]||0,hkN[k]);dirty=true;
 $('hkc_'+k).insertAdjacentHTML('beforeend',`<div><b>Tipp ${n+1}/${HK[k].length}:</b> ${HK[k][n]}</div>`);stand()}
 function showSK(){if(!$('abl').value.trim()){alert('Schreibe zuerst deine eigene Ableitung auf.');return}$('sk').style.display='block'}
-/* Zusatzaufgaben */
 const ZT=[
 ['z1','Zusatz A: Die 4. Hauptgruppe','Wie viele Elektronen müsste Kohlenstoff abgeben oder aufnehmen? Warum bildet er kaum Ionen?'],
 ['z2','Zusatz B: Eisen bildet mehrere Ionen','Protonen und Elektronen von Fe²⁺ und Fe³⁺; Folgerung für die abgeleitete Regel.'],
 ['z4','Zusatz C: Rückwärts vom Ion zum Element','Element aus Ladung und Elektronenzahl bestimmen.'],
 ['z3','Zusatz D: Gleiche Elektronenzahl, unterschiedliche Größe','Ionen O²⁻, F⁻, Na⁺, Mg²⁺, Al³⁺ nach Größe ordnen und begründen.'],
 ['z5','Zusatz E: Transferfrage','Warum bilden Edelgase keine Ionen?']];
-function zSet(id,o){S.z[id]=Object.assign(S.z[id]||{},o);save();stand()}
+function zSet(id,o){S.z[id]=Object.assign(S.z[id]||{},o);dirty=true;stand()}
 function zText(el){const k=el.dataset.z||el.dataset.zt,v=el.value;
-if(el.dataset.zt){zSet(k,{t:v});if(!v.trim()&&!S.z[k].r)delete S.z[k];save();stand();return}
-if(k==='z2t'){zSet('z2',{t:v});if(!v.trim()&&!S.z.z2.r)delete S.z.z2}else{if(v.trim())zSet(k,{t:v,r:'bearbeitet'});else delete S.z[k]}save();stand()}
+if(el.dataset.zt){zSet(k,{t:v});if(!v.trim()&&!S.z[k].r)delete S.z[k];stand();return}
+if(k==='z2t'){zSet('z2',{t:v});if(!v.trim()&&!S.z.z2.r)delete S.z.z2}else{if(v.trim())zSet(k,{t:v,r:'bearbeitet'});else delete S.z[k]}stand()}
 function chkZ2(){const v=[26,24,26,23],o=['zb1','zb2','zb3','zb4'];let n=0;o.forEach((id,i)=>{n+=mark(id,+$(id).value===v[i]&&$(id).value!=='')?1:0});
 const f=$('fbz2');f.className='fb '+(n===4?'ok':'bad');f.textContent=(n===4?'✔ Richtig! ':'')+n+' von 4 richtig.';zSet('z2',{r:n+'/4',a:'Fe²⁺: '+$('zb1').value+' p, '+$('zb2').value+' e; Fe³⁺: '+$('zb3').value+' p, '+$('zb4').value+' e'})}
 function chkZ3(){const A=[[13,'al'],[16,'s'],[19,'k']];let n=0,a=[];A.forEach((x,i)=>{const p=mark('zc'+(i+1)+'p',+$('zc'+(i+1)+'p').value===x[0]);const s=mark('zc'+(i+1)+'s',$('zc'+(i+1)+'s').value.trim().toLowerCase()===x[1]);n+=(p&&s)?1:0;a.push($('zc'+(i+1)+'p').value+' p / '+$('zc'+(i+1)+'s').value)});
@@ -233,29 +255,27 @@ const ZD=['O²⁻','F⁻','Na⁺','Mg²⁺','Al³⁺'];
 function chkZ4(){let n=0;ZD.forEach((s,i)=>{n+=mark('zd'+i+'r',+$('zd'+i+'r').value===i+1)?1:0});n+=mark('zd0',+$('zd0').value===10&&$('zd0').value!=='')?1:0;
 const f=$('fbz4');f.className='fb '+(n===6?'ok':'bad');f.textContent=(n===6?'✔ Richtig! ':'')+n+' von 6 richtig.';
 zSet('z3',{r:n+'/6',a:'Elektronen: '+$('zd0').value+'; Rangfolge (O²⁻ bis Al³⁺): '+ZD.map((s,i)=>$('zd'+i+'r').value||'–').join(', ')})}
-/* Einstieg */
 let raf,ph=0,x=0;
 function startAcc(){cancelAnimationFrame(raf);x=0;ph=0;loop()}
 function loop(){if(cur!==0)return;const g=$('cv').getContext('2d');g.clearRect(0,0,700,240);
 g.strokeStyle='#1e293b';g.lineWidth=2;g.beginPath();g.moveTo(10,120);g.lineTo(690,120);g.stroke();
 function ball(px,r,col,t){g.fillStyle=col;g.beginPath();g.arc(px,120,r,0,7);g.fill();g.fillStyle='#fff';g.font='bold 15px sans-serif';g.textAlign='center';g.fillText(t,px,125)}
-if(ph===0){x+=3;ball(40+x,30,'#f59e0b','Na');ball(660-x,20,'#22c55e','Cl');if(40+x>=320-0){ph=1;x=0}}
-else if(ph===1){x+=1;ball(320,30,'#f59e0b','Na');ball(320+50,20,'#22c55e','Cl');g.fillStyle=`rgba(255,255,200,${Math.max(0,.9-x/30)})`;g.beginPath();g.arc(345,120,25+x*3,0,7);g.fill();if(x>30){ph=2;x=0}}
+if(ph===0){x+=3;ball(40+x,30,'#f59e0b','Na');ball(660-x,20,'#22c55e','Cl');if(40+x>=320){ph=1;x=0}}
+else if(ph===1){x+=1;ball(320,30,'#f59e0b','Na');ball(370,20,'#22c55e','Cl');g.fillStyle=`rgba(255,255,200,${Math.max(0,.9-x/30)})`;g.beginPath();g.arc(345,120,25+x*3,0,7);g.fill();if(x>30){ph=2;x=0}}
 else{x=Math.min(x+1,40);const t=Math.min(x/25,1),rn=30-12*t,rc=20+8*t;ball(345-(rn+rc)/2,rn,t<.5?'#f59e0b':'#a855f7','Na');ball(345+(rn+rc)/2,rc,t<.5?'#22c55e':'#06b6d4','Cl');
-if(t>=1){g.fillStyle='#e2e8f0';g.font='15px sans-serif';g.textAlign='center';g.fillText('Nach dem Zusammenstoß: andere Farbe und andere Größe.',350,200);g.fillText('Die Teilchen haften aneinander.',350,222)}}
+if(t>=1){g.fillStyle='#e2e8f0';g.font='15px sans-serif';g.textAlign='center';g.fillText('Nach dem Zusammenstoß: andere Farben.',350,200);g.fillText('Die Teilchen haften aneinander.',350,222)}}
 raf=requestAnimationFrame(loop)}
-/* Baukasten */
 const B={Na:{z:11,s:[0,0,0]},Cl:{z:17,s:[0,0,0]}};const cap=[2,8,8];
 function bRender(k){const b=B[k],lk=!!S.b[k];$('b'+k).innerHTML=atom(k,b.z,b.s,0,null,k==='Na'?'Natrium-Atom':'Chlor-Atom')+
 b.s.map((v,i)=>`<div>Schale ${i+1}: <button class="b g" ${lk?'disabled':''} onclick="bAdd('${k}',${i},-1)">−</button> <b>${v}</b> <button class="b" ${lk?'disabled':''} onclick="bAdd('${k}',${i},1)">+</button> <span class="hint">(max. ${cap[i]})</span></div>`).join('')+
 `<div>Protonen: <b>${b.z}</b> · Elektronen: <b>${b.s.reduce((a,c)=>a+c)}</b> von <b>${b.z}</b></div><div class="fb" id="bfb${k}">${lk?'✔ Richtig gebaut':''}</div>`;if(lk)$('bfb'+k).className='fb ok'}
 function bAdd(k,i,d){const n=B[k].s[i]+d;if(n<0||n>cap[i])return;B[k].s[i]=n;bRender(k)}
 function bCheck(){for(const k of ['Na','Cl']){if(S.b[k])continue;const c=conf(B[k].z);const ok=[0,1,2].every(i=>(B[k].s[i]||0)===(c[i]||0));
-if(ok){S.b[k]=1;save();bRender(k)}else{bRender(k);const t=B[k].s.reduce((a,b)=>a+b);const f=$('bfb'+k);f.className='fb bad';f.textContent=t!==B[k].z?'Die Elektronenzahl muss gleich der Protonenzahl sein.':'Die Verteilung stimmt noch nicht: innere Schalen zuerst füllen.'}}
+if(ok){S.b[k]=1;dirty=true;bRender(k)}else{bRender(k);const t=B[k].s.reduce((a,b)=>a+b);const f=$('bfb'+k);f.className='fb bad';f.textContent=t!==B[k].z?'Die Elektronenzahl muss gleich der Protonenzahl sein.':'Die Verteilung stimmt noch nicht: innere Schalen zuerst füllen.'}}
 bGate()}
 function bGate(){const both=S.b.Na&&S.b.Cl;$('bfb').className='fb '+(both?'ok':'bad');$('bfb').textContent=both?'✔ Beide Atome sind richtig gebaut. Weiter mit Schritt 2!':(S.b.Na||S.b.Cl?'Es fehlt noch ein Atom. Erst wenn beide Atome richtig gebaut sind, geht es weiter.':'');
 if(both){$('step2').style.display='block';done('baukasten','abgeschlossen');ddDraw()}}
-/* Drag and Drop */
+function bReset(){B.Na.s=[0,0,0];B.Cl.s=[0,0,0];S.b={};delete S.sc.baukasten;$('step2').style.display='none';ddReset();$('bfb').textContent='';$('bfb').className='fb';bRender('Na');bRender('Cl');dirty=true;stand()}
 const DC={na:[130,100],cl:[390,100]},DR=[34,56,78];let dd={na:[2,8,1],cl:[2,8,7],fin:false};
 function ddElXY(k,i,j,n){const a=2*Math.PI*j/Math.max(n,1)-Math.PI/2+i*.4;return[DC[k][0]+DR[i]*Math.cos(a),DC[k][1]+DR[i]*Math.sin(a)]}
 function ddDraw(){const svg=$('dd');let o='';
@@ -277,16 +297,15 @@ if(best.k===k&&idx===i){ddDraw();return}
 if(dd[best.k][idx]>=cap[idx]){f.className='fb bad';f.textContent='Diese Schale ist schon voll.';ddDraw();return}
 dd[k][i]--;dd[best.k][idx]++;ddDraw();ddCheck()}
 function ddCheck(){const f=$('ddfb'),a=dd.na.join(),c=dd.cl.join();
-if(a==='2,8,0'&&c==='2,8,8'){dd.fin=true;f.className='fb ok';f.innerHTML='✔ Beide haben jetzt eine volle Außenschale: Das Natrium-Teilchen hat 2 volle Schalen (2 | 8), das Chlor-Teilchen hat 2 | 8 | 8. Ein einziges Elektron ist gewandert.';S.sc.drag='gelöst';save();ddDraw();$('step3').style.display='block';stand()}
+if(a==='2,8,0'&&c==='2,8,8'){dd.fin=true;f.className='fb ok';f.innerHTML='✔ Beide haben jetzt eine volle Außenschale: Das Natrium-Teilchen hat 2 volle Schalen (2 | 8), das Chlor-Teilchen hat 2 | 8 | 8. Ein einziges Elektron ist gewandert.';S.sc.drag='gelöst';dirty=true;ddDraw();$('step3').style.display='block';stand()}
 else if(a==='2,8,8'&&c==='2,8,0'){f.className='fb bad';f.textContent='Beide Außenschalen sind voll, aber du hast 7 Elektronen bewegt. Es geht mit viel weniger Aufwand. Setze zurück und versuche es mit nur einem Elektron.'}
 else{f.className='fb';f.textContent='Noch nicht: Hat jedes Atom eine volle Außenschale?'}}
-function ddReset(){if(dd.fin)return;dd={na:[2,8,1],cl:[2,8,7],fin:false};$('ddfb').textContent='';ddDraw()}
+function ddReset(){dd={na:[2,8,1],cl:[2,8,7],fin:false};$('ddfb').textContent='';$('ddfb').className='fb';$('step3').style.display='none';resetTask('step3',['auswert','drag'],[]);ddDraw()}
 function chkMove(){const ok=+$('p1').value===11&&+$('e1').value===10&&$('c1').value==='pos'&&+$('p2').value===17&&+$('e2').value===18&&$('c2').value==='neg'&&+$('o1').value===8&&+$('o2').value===8;const f=$('mvfb');
 if(ok){f.className='fb ok';f.innerHTML='✔ Das Natrium-Teilchen hat 11 Protonen und 10 Elektronen: Es ist positiv geladen. Das Chlor-Teilchen hat 17 Protonen und 18 Elektronen: Es ist negativ geladen. <b>Neuer Inhalt freigeschaltet: „Ionen“ und alle weiteren Bereiche!</b>';
-S.u.wissen=1;done('auswert','richtig');nav();save()}
+S.u.wissen=1;done('auswert','richtig');nav()}
 else{f.className='fb bad';f.textContent='Noch nicht ganz. Tipp: Protonen ändern sich nie, nur die Elektronen. Was überwiegt, Plus oder Minus?'}}
 function know(){$('k_na').innerHTML=atom('Na',11,[2,8],1);$('k_cl').innerHTML=atom('Cl',17,[2,8,8],-1)}
-/* Übungen */
 function pc(s){s=String(s).replace(/[−–﹣]/g,'-').replace(/\s/g,'');let m=s.match(/^(\d*)([+-])$/);if(m)return(m[2]==='+'?1:-1)*(m[1]===''?1:+m[1]);m=s.match(/^([+-])(\d*)$/);if(m)return(m[1]==='+'?1:-1)*(m[2]===''?1:+m[2]);return NaN}
 const EX=[["K",19],["Mg",12],["Al",13],["N",7],["O",8],["F",9],["Ne",10]];
 const ex=EX.map(([s,z])=>{const c=conf(z),a=c[c.length-1];let t,n,ch;
@@ -312,7 +331,7 @@ $('radSvg').innerHTML=`<circle cx="115" cy="95" r="${r[1]*k}" fill="#dbeafe" str
 <text x="115" y="99" text-anchor="middle" font-weight="bold">${r[0]}</text><text x="345" y="99" text-anchor="middle" font-weight="bold">${r[2]}</text>
 <text x="115" y="195" text-anchor="middle">Atom: ca. ${r[1]} pm</text><text x="345" y="195" text-anchor="middle">Ion: ca. ${r[3]} pm</text><text x="230" y="99" text-anchor="middle" font-size="22">→</text>`}
 function mark(id,ok){const e=$(id);e.classList.remove('ok','bad');e.classList.add(ok?'ok':'bad');return ok}
-function res(k,fb,ok,tot){const f=$(fb);f.className='fb '+(ok===tot?'ok':'bad');f.textContent=(ok===tot?'✔ Alles richtig! ':'')+ok+' von '+tot+' richtig.';S.sc[k]=ok+'/'+tot;save();stand()}
+function res(k,fb,ok,tot){const f=$(fb);f.className='fb '+(ok===tot?'ok':'bad');f.textContent=(ok===tot?'✔ Alles richtig! ':'')+ok+' von '+tot+' richtig.';S.sc[k]=ok+'/'+tot;dirty=true;stand()}
 function chk1(){let o=0;ex.forEach((e,i)=>{const a=mark('x1e'+i,+$('x1e'+i).value===e.z);const v=$('x1v'+i).value.split(/[^0-9]+/).filter(Boolean).map(Number);const b=mark('x1v'+i,v.join()===e.c.join());o+=(a&&b)});res('Übung 1','fb1',o,ex.length)}
 function chk2(){let o=0;ex.forEach((e,i)=>{const a=mark('x2t'+i,$('x2t'+i).value===e.t);const b=mark('x2n'+i,+$('x2n'+i).value===e.n&&$('x2n'+i).value!=='');o+=(a&&b)});res('Übung 2','fb2',o,ex.length)}
 function pion(s){s=s.replace(/\s|\^/g,'').replace(/[−–]/g,'-').replace(/⁺/g,'+').replace(/⁻/g,'-').replace(/²/g,'2').replace(/³/g,'3');const m=s.match(/^([A-Z][a-z]?)(.*)$/);if(!m)return null;const c=m[2]===''?0:pc(m[2]);return{s:m[1],c}}
@@ -322,7 +341,6 @@ function chk4(){let o=0;HG.forEach((h,i)=>{const a=mark('x4a'+i,+$('x4a'+i).valu
 function chk5(){let o=0;ION.forEach((x,i)=>{const a=mark('x5w'+i,+$('x5w'+i).value===x[1]);const b=mark('x5g'+i,+$('x5g'+i).value===x[2]);const c=mark('x5a'+i,$('x5a'+i).value===x[3]);o+=(a&&b&&c)});res('Übung Ion → Gruppe','fb5',o,ION.length)}
 function chk6(){let o=0;RAD.forEach((r,i)=>{o+=mark('x6'+i,$('x6'+i).value===(r[4]==='k'?'k':'g'))?1:0});
 o+=mark('rq1',$('rq1').value==='2')?1:0;o+=mark('rq2',$('rq2').value==='1')?1:0;res('Radien','fb6',o,RAD.length+2)}
-/* Test */
 const Q=[["Ein Natrium-Atom gibt ein Elektron ab. Was entsteht?",["Na⁻-Anion","Na⁺-Kation","Na-Atom mit 12 Protonen"],1],
 ["Wie viele Protonen und Elektronen hat ein Cl⁻-Ion?",["17 p, 17 e","17 p, 18 e","18 p, 17 e"],1],
 ["Was ist ein Anion?",["ein positiv geladenes Ion","ein neutrales Atom","ein negativ geladenes Ion"],2],
@@ -337,8 +355,7 @@ const Q=[["Ein Natrium-Atom gibt ein Elektron ab. Was entsteht?",["Na⁻-Anion",
 ["Warum ist ein Cl⁻-Ion größer als ein Cl-Atom?",["Es hat mehr Protonen","Mehr Elektronen stoßen sich ab bei gleicher Kernladung","Es hat eine Schale weniger"],1]];
 function quiz(){$('quiz').innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><b>${i+1}. ${q[0]}</b>${q[1].map((a,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${a}</label>`).join('')}</div>`).join('')}
 function chkQ(){let o=0;Q.forEach((q,i)=>{const v=document.querySelector(`input[name=q${i}]:checked`);const ok=v&&+v.value===q[2];mark('q'+i,ok);o+=ok?1:0});
-const f=$('fbq'),p=Math.ceil(.8*Q.length);f.className='fb '+(o>=p?'ok':'bad');f.textContent=o+' von '+Q.length+' Punkten.'+(o>=p?' Sehr gut!':' Wiederhole die Bereiche mit roter Markierung.');S.sc['Test']=o+'/'+Q.length;save();stand()}
-/* Lernstand */
+const f=$('fbq'),p=Math.ceil(.8*Q.length);f.className='fb '+(o>=p?'ok':'bad');f.textContent=o+' von '+Q.length+' Punkten.'+(o>=p?' Sehr gut!':' Wiederhole die Bereiche mit roter Markierung.');S.sc['Test']=o+'/'+Q.length;dirty=true;stand()}
 const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>');
 function stand(){const rows=[['einstieg','Einstieg'],['baukasten','Baukasten (Na und Cl gebaut)'],['drag','Elektron verschieben (volle Außenschale)'],['auswert','Auswertung Protonen/Elektronen/Ladung'],['Übung 1','Übung 1 Schalenverteilung'],['Übung 2','Übung 2 abgegebene/aufgenommene Elektronen'],['Übung 3','Übung 3 Ionenschreibweise'],['Tabelle Hauptgruppen','Tabelle Hauptgruppe/Wertigkeit/Ladung'],['Übung Ion → Gruppe','Übung Ion → Hauptgruppe'],['Radien','Atom- und Ionenradius'],['Test','Abschlusstest']];
 S.rows=rows.map(r=>[r[1],S.sc[r[0]]||'offen']);S.rows.splice(8,0,['Eigene Ableitung zum PSE-Zusammenhang',($('abl').value||'').trim()?'bearbeitet':'offen']);
@@ -349,11 +366,12 @@ $('stand').innerHTML='<tr><th>Baustein</th><th>Ergebnis</th></tr>'+S.rows.map(r=
 function rep(){stand();$('report').innerHTML=`<h1>Lernstand: Ionenbildung</h1><p>Name: ${esc($('nm').value)||'________'} &nbsp; Klasse: ${esc($('kl').value)||'____'} &nbsp; Datum: ${new Date().toLocaleDateString('de-DE')}</p><table><tr><th>Baustein</th><th>Ergebnis</th></tr>${S.rows.map(r=>`<tr><td style="text-align:left">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}<tr><td style="text-align:left">Genutzte Hilfekarten</td><td>${S.hc}</td></tr></table>
 ${S.zr.length?'<h3>⭐ Bearbeitete Zusatzaufgaben</h3>'+S.zr.map(z=>`<p><b>${z.t}</b> (${z.r})<br><i>${esc(z.q)}</i>${z.a?'<br>'+esc(z.a):''}${z.x?'<br>Antwort: '+esc(z.x):''}</p>`).join(''):''}
 <h3>Meine Beobachtung und Vermutung zu Beginn</h3><p>${esc($('vermutung').value)||'–'}</p><h3>Meine Ableitung: Hauptgruppe, Wertigkeit und Ladung</h3><p>${esc($('abl').value)||'–'}</p><h3>Reflexion</h3><p>${esc($('refl').value)||'–'}</p><h3>Merksätze</h3><ul><li>Kationen sind positiv geladene Ionen (Elektronen abgegeben), Anionen sind negativ geladene Ionen (Elektronen aufgenommen).</li><li>Ionenladung = Protonenzahl − Elektronenzahl.</li><li>Kationen sind kleiner, Anionen größer als ihre Atome.</li></ul>`}
-/* Start */
 build();hkInit();quiz();
 ['Na','Cl'].forEach(k=>{if(S.b[k]){const c=conf(B[k].z);B[k].s=[c[0]||0,c[1]||0,c[2]||0]}bRender(k)});
 $('vermutung').value=S.v||'';$('nm').value=S.nm||'';$('kl').value=S.kl||'';$('refl').value=S.refl||'';$('abl').value=S.ab||'';
 if(S.b.Na&&S.b.Cl){bGate();if(S.sc.drag){dd={na:[2,8,0],cl:[2,8,8],fin:true};$('step3').style.display='block'}}
 document.querySelectorAll('textarea[data-z],textarea[data-zt]').forEach(t=>{const k=t.dataset.z||t.dataset.zt;const id=k==='z2t'?'z2':k;if(S.z[id]&&S.z[id].t)t.value=S.z[id].t});
-radDraw(0);go(0);
+if(!loadedFlag&&localStorage.getItem(KEY))$('loadBanner').style.display='block';
+if(loadedFlag){$('savemsg').className='fb ok';$('savemsg').textContent='✔ Gespeicherter Lernstand geladen'+(S.savedAt?' (gespeichert am '+S.savedAt+')':'')+'.'}
+radDraw(0);go(0);dirty=false;
 </script></body></html>
